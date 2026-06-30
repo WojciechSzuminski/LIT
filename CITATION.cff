@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software in scientific work, please cite it as below."
+title: "LIT: Lyapunov Integrability Test"
+type: software
+authors:
+  - family-names: "Szumiński"
+    given-names: "Wojciech"
+    email: "w.szuminski@if.uz.zgora.pl"
+    affiliation: "Institute of Physics, University of Zielona Góra, Poland"
+repository-code: "https://github.com/WojciechSzuminski/LIT"
+url: "https://github.com/WojciechSzuminski/LIT"
+license: "MIT"
+version: "1.0.0"
+date-released: "2026-06-30"
+abstract: "LIT is a Mathematica package for computing Lyapunov spectra, Lyapunov maps, and Lyapunov Integrability Test diagrams for continuous-time dynamical systems."
+keywords:
+  - Lyapunov exponents
+  - integrability
+  - dynamical systems
+  - chaos
+  - Mathematica
+  - numerical methods
+preferred-citation:
+  type: article
+  title: "Lyapunov Integrability Test (LIT): a numerical framework for exploring integrability in continuous dynamical systems"
+  authors:
+    - family-names: "Szumiński"
+      given-names: "Wojciech"
+  journal: "Nonlinear Dynamics"
+  year: 2026
+  status: "submitted"
