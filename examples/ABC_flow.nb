@@ -10,16 +10,16 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       154,          7]
-NotebookDataLength[   1117733,      28599]
-NotebookOptionsPosition[   1113628,      28528]
-NotebookOutlinePosition[   1114020,      28544]
-CellTagsIndexPosition[   1113977,      28541]
+NotebookDataLength[   1084314,      27860]
+NotebookOptionsPosition[   1080312,      27790]
+NotebookOutlinePosition[   1080704,      27806]
+CellTagsIndexPosition[   1080661,      27803]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
 Notebook[{
 Cell[TextData[{
- StyleBox["Wojciech Szumi\:0144ski,  2026.\nUniversity of ZIelona \
+ StyleBox["Wojciech Szumi\:0144ski,  2026.\nUniversity of Zielona \
 G\[OAcute]ra, Poland",
   FontSize->16,
   FontColor->GrayLevel[0]],
@@ -34,16 +34,16 @@ G\[OAcute]ra, Poland",
   FontSize->16,
   FontWeight->"Bold",
   FontColor->GrayLevel[0]],
- StyleBox["Mathematica",
+ StyleBox["Mathematica ",
   FontSize->16,
   FontWeight->"Bold",
   FontSlant->"Italic",
   FontColor->GrayLevel[0]],
- StyleBox[" 15",
+ StyleBox["15",
   FontSize->16,
   FontWeight->"Bold",
   FontColor->GrayLevel[0]],
- StyleBox[" \n\nhttps://github.com/WojciechSzuminski/LIT\nEmail: ",
+ StyleBox["\n\nhttps://github.com/WojciechSzuminski/LIT\nEmail: ",
   FontSize->16,
   FontColor->GrayLevel[0]],
  StyleBox["w.szuminski@if.uz.zgora.pl",
@@ -64,7 +64,7 @@ submitted to Nonlinear Dynamics.",
   3.9918210117714167`*^9, 3.9918210712900057`*^9}, {3.991821176100534*^9, 
   3.991821193780258*^9}, {3.99182122849671*^9, 3.991821260822566*^9}, {
   3.991821426381675*^9, 3.991821427056477*^9}, {3.9918307552092237`*^9, 
-  3.9918307699371862`*^9}},
+  3.9918307699371862`*^9}, {3.991833376823628*^9, 3.991833391709004*^9}},
  FontFamily->"Arial",
  FontSize->14,
  FontColor->GrayLevel[1],
@@ -79,13 +79,22 @@ b7504fc52110"],
 Cell[BoxData[
  RowBox[{"Quit", "[", "]"}]], "Input",
  CellChangeTimes->{{3.99181019505691*^9, 3.991810195056944*^9}},
- CellLabel->"In[6]:=",ExpressionUUID->"03d5ad10-e4e4-43d3-834c-c6b7f191fc04"],
+ CellLabel->"In[1]:=",ExpressionUUID->"03d5ad10-e4e4-43d3-834c-c6b7f191fc04"],
+
+Cell[CellGroupData[{
 
 Cell[BoxData[
- RowBox[{"SetDirectory", "[", "\"\</Users.../src\>\"", "]"}]], "Input",
- CellChangeTimes->{{3.9918323108265533`*^9, 
-  3.991832311200963*^9}},ExpressionUUID->"abaa82ea-aa1b-4d6a-99fb-\
-99ea201465f7"],
+ RowBox[{"SetDirectory", "[", "\"\</Users/w.szuminski/GitHub/LIT/src\>\"", 
+  "]"}]], "Input",
+ CellChangeTimes->{{3.9918323108265533`*^9, 3.991832311200963*^9}, {
+  3.9918332639966087`*^9, 3.991833286915222*^9}},
+ CellLabel->"In[1]:=",ExpressionUUID->"abaa82ea-aa1b-4d6a-99fb-99ea201465f7"],
+
+Cell[BoxData["\<\"/Users/w.szuminski/GitHub/LIT/src\"\>"], "Output",
+ CellChangeTimes->{{3.99183328750492*^9, 3.9918332952678947`*^9}, 
+   3.991833476851828*^9},
+ CellLabel->"Out[1]=",ExpressionUUID->"f7885cce-bce3-413f-b4bc-9f884133e175"]
+}, Open  ]],
 
 Cell[CellGroupData[{
 
@@ -93,20 +102,7 @@ Cell[BoxData[
  RowBox[{"<<", "LIT.wl"}]], "Input",
  CellChangeTimes->{{3.991714052891822*^9, 3.991714052891848*^9}, {
   3.99180924557635*^9, 3.9918092462932043`*^9}},
- CellLabel->"In[15]:=",ExpressionUUID->"88bdf834-698f-4c9c-a5aa-8f604e6e478f"],
-
-Cell[BoxData[
- TemplateBox[{
-  "SetDelayed", "write", 
-   "\"Tag \\!\\(\\*RowBox[{\\\"LITInfo\\\"}]\\) in \
-\\!\\(\\*RowBox[{\\\"LITInfo\\\", \\\"[\\\", \\\"]\\\"}]\\) is Protected.\"", 
-   2, 15, 2, 28045705024077794687, "Local"},
-  "MessageTemplate",
-  BaseStyle->"MSG"]], "Message",
- CellChangeTimes->{3.991823869226974*^9, 3.991823932808876*^9},
- CellLabel->
-  "During evaluation of \
-In[15]:=",ExpressionUUID->"a9ad5c9c-4d23-4d92-92d3-37350f71986f"],
+ CellLabel->"In[2]:=",ExpressionUUID->"88bdf834-698f-4c9c-a5aa-8f604e6e478f"],
 
 Cell[BoxData[
  TagBox[GridBox[{
@@ -129,17 +125,18 @@ PlotLITMap.\"\>"},
   "Column"]], "Print",
  CellChangeTimes->{{3.991821493243946*^9, 3.9918215094064293`*^9}, 
    3.99182231391626*^9, 3.991823130051695*^9, 3.991823186184149*^9, 
-   3.99182337097412*^9, 3.9918238692304487`*^9, 3.9918239328175993`*^9},
+   3.99182337097412*^9, 3.9918238692304487`*^9, 3.9918239328175993`*^9, {
+   3.991833290148408*^9, 3.9918333018772297`*^9}, 3.991833479803349*^9},
  CellLabel->
   "During evaluation of \
-In[15]:=",ExpressionUUID->"eecf1687-2c6f-453b-b1fd-6018ce24222c"]
+In[2]:=",ExpressionUUID->"5e219250-107a-4eef-abf7-77bce14097c7"]
 }, Open  ]],
 
-Cell[TextData[StyleBox["\[LineSeparator]Example 1. The ABC flow",
+Cell[TextData[StyleBox["Example 1. The ABC flow",
  FontSize->22]], "Text",
  CellFrame->{{0, 0}, {3, 3}},
  CellChangeTimes->{{3.991821421086935*^9, 3.991821431406548*^9}, 
-   3.9918215319230022`*^9, 3.991823370671937*^9},
+   3.9918215319230022`*^9, 3.991823370671937*^9, 3.991833487352707*^9},
  Background->RGBColor[
   0.88, 1, 0.88],ExpressionUUID->"43a8ecf3-bb39-4580-b110-9aa5edac4e59"],
 
@@ -208,747 +205,10 @@ Cell[TextData[StyleBox["Exemplary Lyapunov exponents spectrum",
  CellChangeTimes->{
   3.99182162430575*^9},ExpressionUUID->"26ba7a3a-6c15-49a6-a9f0-0abceb296e78"],
 
-Cell[CellGroupData[{
-
 Cell[BoxData[
  RowBox[{"?", "ComputeLyapunovSpectrum"}]], "Input",
  CellChangeTimes->{{3.991821925578849*^9, 3.991821925936295*^9}},
- CellLabel->"In[9]:=",ExpressionUUID->"dd17888e-a92a-473c-9e06-411982871ace"],
-
-Cell[BoxData[
- InterpretationBox[
-  StyleBox[
-   FrameBox[
-    DynamicModuleBox[{System`InformationDump`open$$ = False, 
-     System`InformationDump`mouseOver$$ = False}, 
-     PaneSelectorBox[{True->
-      TagBox[GridBox[{
-         {
-          ItemBox[
-           PaneBox[
-            StyleBox[
-             TagBox[
-              TooltipBox[
-               StyleBox["\<\" Symbol\"\>", "InformationRowLabel",
-                StripOnInput->False],
-               "\"Symbol\"",
-               TooltipStyle->"TextStyling"],
-              Annotation[#, "Symbol", "Tooltip"]& ], "InformationTitleText",
-             StripOnInput->False,
-             BaseStyle -> None],
-            FrameMargins->{{4, 0}, {-1, 1}}],
-           BaseStyle->"InformationTitleBackground",
-           StripOnInput->False], 
-          ItemBox["\<\"\"\>",
-           BaseStyle->"InformationTitleBackground",
-           StripOnInput->False]},
-         {
-          ItemBox[
-           PaneBox[
-            
-            StyleBox["\<\"ComputeLyapunovSpectrum[eqns, vars, initConds] \
-computes the Lyapunov spectrum of a dynamical system using variational \
-equations and periodic reorthonormalization.\"\>", "InformationUsageText",
-             StripOnInput->False,
-             LineSpacing->{1.5, 1.5, 3.}],
-            FrameMargins->{{10, 10}, {8, 10}}],
-           BaseStyle->"InformationUsageSubtitleBackground",
-           StripOnInput->False], 
-          ItemBox["\<\"\"\>",
-           BaseStyle->"InformationUsageSubtitleBackground",
-           StripOnInput->False]},
-         {
-          PaneBox[
-           TagBox[GridBox[{
-              {
-               StyleBox[
-                TagBox[
-                 TooltipBox[
-                  StyleBox["\<\" Definitions\"\>", "InformationRowLabel",
-                   StripOnInput->False],
-                  "\"Definitions\"",
-                  TooltipStyle->"TextStyling"],
-                 Annotation[#, "Definitions", "Tooltip"]& ], "DialogStyle",
-                StripOnInput->False]},
-              {
-               TemplateBox[{"\"\[ThinSpace]\"", 
-                 GridBox[{{
-                    RowBox[{
-                    RowBox[{"ComputeLyapunovSpectrum", "[", 
-                    
-                    RowBox[{
-                    "LIT`Private`eqns_List", ",", "LIT`Private`vars_List", 
-                    ",", "LIT`Private`initConds_List", ",", 
-                    RowBox[{"LIT`Private`opts", ":", 
-                    RowBox[{"OptionsPattern", "[", "]"}]}]}], "]"}], ":=", 
-                    RowBox[{"Module", "[", 
-                    RowBox[{
-                    RowBox[{"{", 
-                    
-                    RowBox[{"LIT`Private`dim", ",", "LIT`Private`time", ",", 
-                    "LIT`Private`steps", ",", "LIT`Private`dt", ",", 
-                    "LIT`Private`transient", ",", "LIT`Private`initRules", 
-                    ",", "LIT`Private`tangentRows", ",", "LIT`Private`W", ",",
-                     "LIT`Private`norms", ",", "LIT`Private`sums", ",", 
-                    "LIT`Private`convergence", ",", "LIT`Private`stepResult", 
-                    ",", "LIT`Private`k", ",", "LIT`Private`spectrum", ",", 
-                    "LIT`Private`showPlot", ",", 
-                    "LIT`Private`storeConvergence", ",", 
-                    "LIT`Private`plotExponents", ",", 
-                    "LIT`Private`plotOpts"}], "}"}], ",", 
-                    RowBox[{
-                    RowBox[{"LIT`Private`dim", "=", 
-                    RowBox[{"Length", "[", "LIT`Private`vars", "]"}]}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"Length", "[", "LIT`Private`eqns", "]"}], "=!=", 
-                    "LIT`Private`dim"}], ",", 
-                    RowBox[{"Return", "[", 
-                    RowBox[{"Missing", "[", "\"DimensionMismatch\"", "]"}], 
-                    "]"}]}], "]"}], ";", 
-                    RowBox[{"LIT`Private`time", "=", 
-                    
-                    RowBox[{"LIT`Private`extractTimeVariable", "[", 
-                    "LIT`Private`eqns", "]"}]}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"Head", "[", "LIT`Private`time", "]"}], "===", 
-                    "Missing"}], ",", 
-                    RowBox[{"Return", "[", "LIT`Private`time", "]"}]}], "]"}],
-                     ";", 
-                    RowBox[{"LIT`Private`steps", "=", 
-                    RowBox[{"OptionValue", "[", "LyapunovSteps", "]"}]}], ";", 
-                    RowBox[{"LIT`Private`dt", "=", 
-                    
-                    RowBox[{"OptionValue", "[", "ReorthonormalizationTime", 
-                    "]"}]}], ";", 
-                    RowBox[{"LIT`Private`transient", "=", 
-                    RowBox[{"OptionValue", "[", "TransientSteps", "]"}]}], 
-                    ";", 
-                    RowBox[{"LIT`Private`showPlot", "=", 
-                    RowBox[{"TrueQ", "[", 
-                    RowBox[{"OptionValue", "[", "ShowPlot", "]"}], "]"}]}], 
-                    ";", 
-                    RowBox[{"LIT`Private`plotExponents", "=", 
-                    RowBox[{"OptionValue", "[", "PlotExponents", "]"}]}], ";", 
-                    RowBox[{"LIT`Private`plotOpts", "=", 
-                    RowBox[{"Flatten", "[", 
-                    RowBox[{"{", 
-                    RowBox[{"OptionValue", "[", "PlotOpts", "]"}], "}"}], 
-                    "]"}]}], ";", 
-                    RowBox[{"LIT`Private`storeConvergence", "=", 
-                    RowBox[{
-                    RowBox[{"TrueQ", "[", 
-                    RowBox[{"OptionValue", "[", "ReturnConvergence", "]"}], 
-                    "]"}], "||", "LIT`Private`showPlot"}]}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"!", 
-                    RowBox[{"IntegerQ", "[", "LIT`Private`steps", "]"}]}], 
-                    "||", 
-                    RowBox[{"LIT`Private`steps", "\[LessEqual]", "0"}]}], ",", 
-                    RowBox[{"Return", "[", 
-                    RowBox[{"Missing", "[", "\"InvalidLyapunovSteps\"", "]"}],
-                     "]"}]}], "]"}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"!", 
-                    RowBox[{"NumericQ", "[", "LIT`Private`dt", "]"}]}], "||", 
-                    
-                    RowBox[{"LIT`Private`dt", "\[LessEqual]", "0"}]}], ",", 
-                    RowBox[{"Return", "[", 
-                    
-                    RowBox[{"Missing", "[", 
-                    "\"InvalidReorthonormalizationTime\"", "]"}], "]"}]}], 
-                    "]"}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"!", 
-                    RowBox[{"IntegerQ", "[", "LIT`Private`transient", "]"}]}],
-                     "||", 
-                    RowBox[{"LIT`Private`transient", "<", "0"}], "||", 
-                    
-                    RowBox[{"LIT`Private`transient", "\[GreaterEqual]", 
-                    "LIT`Private`steps"}]}], ",", 
-                    RowBox[{"Return", "[", 
-                    
-                    RowBox[{"Missing", "[", "\"InvalidTransientSteps\"", 
-                    "]"}], "]"}]}], "]"}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{"!", 
-                    RowBox[{"And", "@@", 
-                    RowBox[{"NumericQ", "/@", 
-                    RowBox[{"(", 
-                    
-                    RowBox[{"LIT`Private`vars", "/.", "\[VeryThinSpace]", 
-                    "LIT`Private`initConds"}], ")"}]}]}]}], ",", 
-                    RowBox[{"Return", "[", 
-                    
-                    RowBox[{"Missing", "[", "\"NonNumericInitialConditions\"",
-                     "]"}], "]"}]}], "]"}], ";", 
-                    
-                    RowBox[{"LIT`Private`initRules", "=", 
-                    "LIT`Private`initConds"}], ";", 
-                    RowBox[{"LIT`Private`tangentRows", "=", 
-                    RowBox[{"IdentityMatrix", "[", "LIT`Private`dim", "]"}]}],
-                     ";", 
-                    RowBox[{"LIT`Private`sums", "=", 
-                    RowBox[{"ConstantArray", "[", 
-                    RowBox[{"0.`", ",", "LIT`Private`dim"}], "]"}]}], ";", 
-                    RowBox[{"LIT`Private`convergence", "=", 
-                    RowBox[{"{", "}"}]}], ";", 
-                    RowBox[{"Do", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"LIT`Private`stepResult", "=", 
-                    RowBox[{"LIT`Private`computeOneStep", "[", 
-                    
-                    RowBox[{"LIT`Private`eqns", ",", "LIT`Private`vars", ",", 
-                    "LIT`Private`time", ",", "LIT`Private`initRules", ",", 
-                    "LIT`Private`tangentRows", ",", "LIT`Private`dt", ",", 
-                    "LIT`Private`opts"}], "]"}]}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"Head", "[", "LIT`Private`stepResult", "]"}], 
-                    "===", "Missing"}], ",", 
-                    RowBox[{"Return", "[", "LIT`Private`stepResult", "]"}]}], 
-                    "]"}], ";", 
-                    RowBox[{"LIT`Private`initRules", "=", 
-                    
-                    RowBox[{"LIT`Private`stepResult", "\[LeftDoubleBracket]", 
-                    "1", "\[RightDoubleBracket]"}]}], ";", 
-                    RowBox[{"LIT`Private`tangentRows", "=", 
-                    
-                    RowBox[{"LIT`Private`stepResult", "\[LeftDoubleBracket]", 
-                    "2", "\[RightDoubleBracket]"}]}], ";", 
-                    RowBox[{"LIT`Private`W", "=", 
-                    
-                    RowBox[{"LIT`Private`gramSchmidtRows", "[", 
-                    "LIT`Private`tangentRows", "]"}]}], ";", 
-                    RowBox[{"LIT`Private`norms", "=", 
-                    RowBox[{"Norm", "/@", "LIT`Private`W"}]}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{
-                    RowBox[{"!", 
-                    
-                    RowBox[{"LIT`Private`validVectorQ", "[", 
-                    "LIT`Private`norms", "]"}]}], "||", 
-                    RowBox[{
-                    RowBox[{"Min", "[", "LIT`Private`norms", "]"}], 
-                    "\[LessEqual]", "0"}]}], ",", 
-                    RowBox[{"Return", "[", 
-                    RowBox[{"Missing", "[", "\"GramSchmidtFailed\"", "]"}], 
-                    "]"}]}], "]"}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{"LIT`Private`k", ">", "LIT`Private`transient"}], 
-                    ",", 
-                    RowBox[{
-                    RowBox[{"LIT`Private`sums", "+=", 
-                    RowBox[{"Log", "[", "LIT`Private`norms", "]"}]}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{"LIT`Private`storeConvergence", ",", 
-                    RowBox[{"AppendTo", "[", 
-                    RowBox[{"LIT`Private`convergence", ",", 
-                    FractionBox["LIT`Private`sums", 
-                    RowBox[{
-                    RowBox[{"(", 
-                    RowBox[{"LIT`Private`k", "-", "LIT`Private`transient"}], 
-                    ")"}], " ", "LIT`Private`dt"}]]}], "]"}]}], "]"}], 
-                    ";"}]}], "]"}], ";", 
-                    RowBox[{"LIT`Private`tangentRows", "=", 
-                    FractionBox["LIT`Private`W", "LIT`Private`norms"]}], 
-                    ";"}], ",", 
-                    RowBox[{"{", 
-                    RowBox[{"LIT`Private`k", ",", "LIT`Private`steps"}], 
-                    "}"}]}], "]"}], ";", 
-                    RowBox[{"LIT`Private`spectrum", "=", 
-                    FractionBox["LIT`Private`sums", 
-                    RowBox[{
-                    RowBox[{"(", 
-                    
-                    RowBox[{"LIT`Private`steps", "-", 
-                    "LIT`Private`transient"}], ")"}], " ", 
-                    "LIT`Private`dt"}]]}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{"TrueQ", "[", 
-                    RowBox[{"OptionValue", "[", "SortSpectrum", "]"}], "]"}], 
-                    ",", 
-                    RowBox[{"LIT`Private`spectrum", "=", 
-                    RowBox[{"Sort", "[", 
-                    RowBox[{"LIT`Private`spectrum", ",", "Greater"}], 
-                    "]"}]}]}], "]"}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{"LIT`Private`showPlot", ",", 
-                    RowBox[{
-                    RowBox[{"Print", "[", 
-                    RowBox[{"LIT`Private`makeConvergencePlot", "[", 
-                    RowBox[{"LIT`Private`convergence", ",", 
-                    "LIT`Private`spectrum", ",", "LIT`Private`plotExponents", 
-                    ",", "LIT`Private`plotOpts"}], "]"}], "]"}], ";"}]}], 
-                    "]"}], ";", 
-                    RowBox[{"If", "[", 
-                    RowBox[{
-                    RowBox[{"TrueQ", "[", 
-                    RowBox[{"OptionValue", "[", "ReturnConvergence", "]"}], 
-                    "]"}], ",", 
-                    RowBox[{"Association", "[", 
-                    RowBox[{
-                    
-                    RowBox[{"\"Spectrum\"", "\[Rule]", 
-                    "LIT`Private`spectrum"}], ",", 
-                    
-                    RowBox[{"\"Convergence\"", "\[Rule]", 
-                    "LIT`Private`convergence"}]}], "]"}], ",", 
-                    "LIT`Private`spectrum"}], "]"}]}]}], "]"}]}]}, {" "}}, 
-                  GridBoxAlignment -> {"Columns" -> {{Left}}}, 
-                  DefaultBaseStyle -> "Column", 
-                  GridBoxItemSize -> {
-                   "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}]},
-                "RowDefault"]}
-             },
-             DefaultBaseStyle->"Column",
-             GridBoxAlignment->{"Columns" -> {{Left}}},
-             
-             GridBoxItemSize->{
-              "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
-            "Column"],
-           FrameMargins->{{6, 0}, {3, 6}}], "\<\"\"\>"},
-         {
-          PaneBox[GridBox[{
-             {
-              
-              DynamicModuleBox[{System`InformationDump`open$$ = {
-               False, False, False, False, False, False}}, 
-               StyleBox[GridBox[{
-                  {
-                   PaneSelectorBox[{True->
-                    ButtonBox[
-                    PaneSelectorBox[{False->
-                    TemplateBox[{"\[ThickSpace]", "\"\[ThickSpace]\"", 
-                    StyleBox[
-                    "\"Options\"", "InformationRowLabel", StripOnInput -> 
-                    False], 
-                    DynamicBox[
-                    FEPrivate`FrontEndResource[
-                    "FEBitmaps", "DownPointerOpener"]]},
-                    "RowWithSeparators"], True->
-                    TemplateBox[{"\[ThickSpace]", "\"\[ThickSpace]\"", 
-                    StyleBox[
-                    "\"Options\"", "InformationRowLabel", StripOnInput -> 
-                    False], 
-                    DynamicBox[
-                    FEPrivate`FrontEndResource[
-                    "FEBitmaps", "DownPointerOpenerHot"]]},
-                    "RowWithSeparators"]}, Dynamic[
-                    CurrentValue["MouseOver"]],
-                    FrameMargins->0,
-                    ImageSize->Automatic],
-                    Appearance->None,
-                    BaseStyle->None,
-                    
-                    ButtonFunction:>(Part[System`InformationDump`open$$, 3] = 
-                    False),
-                    Evaluator->Automatic,
-                    FrameMargins->0,
-                    ImageMargins->0,
-                    Method->"Preemptive"], False->
-                    ButtonBox[
-                    PaneSelectorBox[{False->
-                    TemplateBox[{"\[ThickSpace]", "\"\[ThickSpace]\"", 
-                    StyleBox[
-                    "\"Options\"", "InformationRowLabel", StripOnInput -> 
-                    False], 
-                    DynamicBox[
-                    FEPrivate`FrontEndResource[
-                    "FEBitmaps", "RightPointerOpener"]]},
-                    "RowWithSeparators"], True->
-                    TemplateBox[{"\[ThickSpace]", "\"\[ThickSpace]\"", 
-                    StyleBox[
-                    "\"Options\"", "InformationRowLabel", StripOnInput -> 
-                    False], 
-                    DynamicBox[
-                    FEPrivate`FrontEndResource[
-                    "FEBitmaps", "RightPointerOpenerHot"]]},
-                    "RowWithSeparators"]}, Dynamic[
-                    CurrentValue["MouseOver"]],
-                    FrameMargins->0,
-                    ImageSize->Automatic],
-                    Appearance->None,
-                    BaseStyle->None,
-                    
-                    ButtonFunction:>(Part[System`InformationDump`open$$, 3] = 
-                    True),
-                    Evaluator->Automatic,
-                    FrameMargins->0,
-                    ImageMargins->0,
-                    Method->"Preemptive"]}, Dynamic[
-                    FEPrivate`Part[System`InformationDump`open$$, 3]]], 
-                   PaneSelectorBox[{True->GridBox[{
-                    {
-                    RowBox[{"LyapunovSteps", "\[Rule]", "3000"}]},
-                    {
-                    RowBox[{"ReorthonormalizationTime", "\[Rule]", "1"}]},
-                    {
-                    RowBox[{"TransientSteps", "\[Rule]", "0"}]},
-                    {
-                    RowBox[{"ReturnConvergence", "\[Rule]", "False"}]},
-                    {
-                    RowBox[{"ShowPlot", "\[Rule]", "False"}]},
-                    {
-                    RowBox[{"PlotExponents", "\[Rule]", "Automatic"}]},
-                    {
-                    RowBox[{"PlotOpts", "\[Rule]", 
-                    RowBox[{"{", "}"}]}]},
-                    {
-                    RowBox[{"SortSpectrum", "\[Rule]", "True"}]},
-                    {
-                    RowBox[{
-                    "WorkingPrecision", "\[Rule]", "MachinePrecision"}]},
-                    {
-                    RowBox[{"AccuracyGoal", "\[Rule]", "Automatic"}]},
-                    {
-                    RowBox[{"PrecisionGoal", "\[Rule]", "Automatic"}]},
-                    {
-                    RowBox[{"MaxStepSize", "\[Rule]", "Automatic"}]},
-                    {
-                    RowBox[{"NDSolveMethod", "\[Rule]", "Automatic"}]},
-                    {
-                    StyleBox[
-                    
-                    TemplateBox[{
-                    "\"(\"", "\"\[InvisibleSpace]\"", "13", "\" total)\""},
-                    "RowDefault"], "InformationRowOpener",
-                    StripOnInput->False]}
-                    },
-                    BaselinePosition->{Baseline, {1, 1}},
-                    DefaultBaseStyle->"Column",
-                    GridBoxAlignment->{"Columns" -> {{Left}}},
-                    
-                    GridBoxItemSize->{
-                    "Columns" -> {{Automatic}}, "Rows" -> {{1.}}}], False->
-                    RowBox[{
-                    RowBox[{"LyapunovSteps", "\[Rule]", "3000"}], "\[ThinSpace]", 
-                    StyleBox["\<\"\[Ellipsis]\"\>", "InformationRowOpener",
-                    StripOnInput->False], "\[ThinSpace]", 
-                    StyleBox[
-                    
-                    TemplateBox[{
-                    "\"(\"", "\"\[InvisibleSpace]\"", "13", "\" total)\""},
-                    "RowDefault"], "InformationRowOpener",
-                    StripOnInput->False]}]}, Dynamic[
-                    FEPrivate`Part[System`InformationDump`open$$, 3]],
-                    BaselinePosition->Baseline,
-                    ImageSize->Automatic]},
-                  {
-                   TagBox[
-                    TooltipBox[
-                    StyleBox["\<\" Attributes\"\>", "InformationRowLabel",
-                    StripOnInput->False],
-                    "\"Attributes\"",
-                    TooltipStyle->"TextStyling"],
-                    Annotation[#, "Attributes", "Tooltip"]& ], 
-                   RowBox[{"{", "Protected", "}"}]},
-                  {
-                   TagBox[
-                    TooltipBox[
-                    StyleBox["\<\" Full Name\"\>", "InformationRowLabel",
-                    StripOnInput->False],
-                    "\"FullName\"",
-                    TooltipStyle->"TextStyling"],
-                    
-                    Annotation[#, "FullName", 
-                    "Tooltip"]& ], "\<\"LIT`ComputeLyapunovSpectrum\"\>"}
-                 },
-                 AutoDelete->False,
-                 GridBoxAlignment->{"Columns" -> {Right, Left}},
-                 GridBoxDividers->None,
-                 GridBoxItemSize->{"Columns" -> {Automatic, Automatic}},
-                 GridBoxSpacings->{"Columns" -> {
-                    Offset[0.27999999999999997`], {
-                    Offset[0.5599999999999999]}, 
-                    Offset[0.27999999999999997`]}, "Rows" -> {
-                    Offset[0.2], {
-                    Offset[0.8]}, 
-                    Offset[0.2]}}], "DialogStyle",
-                StripOnInput->False],
-               DynamicModuleValues:>{}]}
-            },
-            DefaultBaseStyle->"Column",
-            GridBoxAlignment->{"Columns" -> {{Left}}},
-            GridBoxDividers->{"Columns" -> {{False}}, "Rows" -> {{False}}},
-            
-            GridBoxItemSize->{
-             "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
-            GridBoxSpacings->{"Columns" -> {
-                Offset[0.27999999999999997`], {
-                 Offset[0.5599999999999999]}, 
-                Offset[0.27999999999999997`]}, "Rows" -> {
-                Offset[0.2], {
-                 Offset[3.6]}, 
-                Offset[0.2]}}],
-           FrameMargins->{{6, 6}, {6, 3}}], ""},
-         {
-          ItemBox[
-           TagBox[
-            ButtonBox[
-             PaneSelectorBox[{False->
-              
-              DynamicBox[FEPrivate`FrontEndResource[
-               "FEBitmaps", "UpPointerOpener"]], True->
-              
-              DynamicBox[FEPrivate`FrontEndResource[
-               "FEBitmaps", "UpPointerOpenerHot"]]}, Dynamic[
-              System`InformationDump`mouseOver$$]],
-             Alignment->Left,
-             Appearance->{"Default" -> None},
-             
-             ButtonFunction:>FEPrivate`Set[
-              System`InformationDump`open$$, False],
-             Evaluator->Automatic,
-             FrameMargins->{{9, 0}, {0, 0}},
-             ImageMargins->0,
-             ImageSize->Full,
-             Method->"Preemptive"],
-            
-            EventHandlerTag[{
-             "MouseEntered" :> 
-              FEPrivate`Set[System`InformationDump`mouseOver$$, True], 
-              "MouseExited" :> 
-              FEPrivate`Set[System`InformationDump`mouseOver$$, False], 
-              Method -> "Preemptive", PassEventsDown -> Automatic, 
-              PassEventsUp -> True}]],
-           BaseStyle->"InformationTitleBackground",
-           StripOnInput->False], "\[SpanFromLeft]"}
-        },
-        AutoDelete->False,
-        FrameStyle->Directive[
-          LightDarkSwitched[
-           GrayLevel[0.8]], 
-          Thickness[Tiny]],
-        GridBoxAlignment->{"Columns" -> {Left, Right}, "Rows" -> {{Center}}},
-        GridBoxDividers->{
-         "Columns" -> {{None}}, "Rows" -> {False, {True}, False}},
-        GridBoxItemSize->{
-         "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
-       "Grid"], False->
-      TagBox[GridBox[{
-         {
-          ItemBox[
-           PaneBox[
-            StyleBox[
-             TagBox[
-              TooltipBox[
-               StyleBox["\<\" Symbol\"\>", "InformationRowLabel",
-                StripOnInput->False],
-               "\"Symbol\"",
-               TooltipStyle->"TextStyling"],
-              Annotation[#, "Symbol", "Tooltip"]& ], "InformationTitleText",
-             StripOnInput->False],
-            FrameMargins->{{4, 0}, {-1, 1}}],
-           BaseStyle->"InformationTitleBackground",
-           StripOnInput->False], 
-          ItemBox["\<\"\"\>",
-           BaseStyle->"InformationTitleBackground",
-           StripOnInput->False]},
-         {
-          ItemBox[
-           PaneBox[
-            
-            StyleBox["\<\"ComputeLyapunovSpectrum[eqns, vars, initConds] \
-computes the Lyapunov spectrum of a dynamical system using variational \
-equations and periodic reorthonormalization.\"\>", "InformationUsageText",
-             StripOnInput->False,
-             LineSpacing->{1.5, 1.5, 3.}],
-            FrameMargins->{{10, 10}, {8, 10}},
-            ScrollPosition->{0., 0.}],
-           BaseStyle->"InformationUsageSubtitleBackground",
-           StripOnInput->False], 
-          ItemBox["\<\"\"\>",
-           BaseStyle->"InformationUsageSubtitleBackground",
-           StripOnInput->False]},
-         {
-          ItemBox[
-           TagBox[
-            ButtonBox[
-             PaneSelectorBox[{False->
-              
-              DynamicBox[FEPrivate`FrontEndResource[
-               "FEBitmaps", "DownPointerOpener"],
-               ImageSizeCache->{12.5, {1.42974853515625, 11.07025146484375}}],
-               True->
-              
-              DynamicBox[FEPrivate`FrontEndResource[
-               "FEBitmaps", "DownPointerOpenerHot"],
-               
-               ImageSizeCache->{
-                12.5, {1.42974853515625, 11.07025146484375}}]}, Dynamic[
-              System`InformationDump`mouseOver$$]],
-             Alignment->Left,
-             Appearance->{"Default" -> None},
-             
-             ButtonFunction:>FEPrivate`Set[
-              System`InformationDump`open$$, True],
-             Evaluator->Automatic,
-             FrameMargins->{{9, 0}, {0, 0}},
-             ImageMargins->0,
-             ImageSize->Full,
-             Method->"Preemptive"],
-            
-            EventHandlerTag[{
-             "MouseEntered" :> 
-              FEPrivate`Set[System`InformationDump`mouseOver$$, True], 
-              "MouseExited" :> 
-              FEPrivate`Set[System`InformationDump`mouseOver$$, False], 
-              Method -> "Preemptive", PassEventsDown -> Automatic, 
-              PassEventsUp -> True}]],
-           BaseStyle->"InformationTitleBackground",
-           StripOnInput->False], "\[SpanFromLeft]"}
-        },
-        AutoDelete->False,
-        FrameStyle->Directive[
-          LightDarkSwitched[
-           GrayLevel[0.8]], 
-          Thickness[Tiny]],
-        GridBoxAlignment->{"Columns" -> {Left, Right}, "Rows" -> {{Center}}},
-        GridBoxDividers->{
-         "Columns" -> {{None}}, "Rows" -> {False, {True}, False}},
-        GridBoxItemSize->{
-         "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
-       "Grid"]}, Dynamic[System`InformationDump`open$$],
-      BaselinePosition->Baseline,
-      FrameMargins->0,
-      ImageSize->Automatic],
-     DynamicModuleValues:>{}],
-    BaseStyle->"InformationGridFrame",
-    StripOnInput->False], "InformationGridPlain",
-   StripOnInput->False],
-  InformationData[<|
-   "ObjectType" -> "Symbol", "Usage" -> 
-    "ComputeLyapunovSpectrum[eqns, vars, initConds] computes the Lyapunov \
-spectrum of a dynamical system using variational equations and periodic \
-reorthonormalization.", "Documentation" -> None, "OwnValues" -> None, 
-    "UpValues" -> None, "DownValues" -> 
-    Information`InformationValueForm[
-     DownValues, LIT`ComputeLyapunovSpectrum, {LIT`ComputeLyapunovSpectrum[
-         Pattern[LIT`Private`eqns, 
-          Blank[List]], 
-         Pattern[LIT`Private`vars, 
-          Blank[List]], 
-         Pattern[LIT`Private`initConds, 
-          Blank[List]], 
-         Pattern[LIT`Private`opts, 
-          OptionsPattern[]]] :> 
-       Module[{LIT`Private`dim, LIT`Private`time, LIT`Private`steps, 
-          LIT`Private`dt, LIT`Private`transient, LIT`Private`initRules, 
-          LIT`Private`tangentRows, LIT`Private`W, LIT`Private`norms, 
-          LIT`Private`sums, LIT`Private`convergence, LIT`Private`stepResult, 
-          LIT`Private`k, LIT`Private`spectrum, LIT`Private`showPlot, 
-          LIT`Private`storeConvergence, LIT`Private`plotExponents, 
-          LIT`Private`plotOpts}, LIT`Private`dim = Length[LIT`Private`vars]; 
-         If[Length[LIT`Private`eqns] =!= LIT`Private`dim, 
-           Return[
-            Missing["DimensionMismatch"]]]; 
-         LIT`Private`time = LIT`Private`extractTimeVariable[LIT`Private`eqns]; 
-         If[Head[LIT`Private`time] === Missing, 
-           Return[LIT`Private`time]]; 
-         LIT`Private`steps = OptionValue[LIT`LyapunovSteps]; 
-         LIT`Private`dt = OptionValue[LIT`ReorthonormalizationTime]; 
-         LIT`Private`transient = OptionValue[LIT`TransientSteps]; 
-         LIT`Private`showPlot = TrueQ[
-            OptionValue[LIT`ShowPlot]]; 
-         LIT`Private`plotExponents = OptionValue[LIT`PlotExponents]; 
-         LIT`Private`plotOpts = Flatten[{
-             OptionValue[LIT`PlotOpts]}]; LIT`Private`storeConvergence = Or[
-            TrueQ[
-             OptionValue[LIT`ReturnConvergence]], LIT`Private`showPlot]; If[
-           Or[
-            Not[
-             IntegerQ[LIT`Private`steps]], LIT`Private`steps <= 0], 
-           Return[
-            Missing["InvalidLyapunovSteps"]]]; If[
-           Or[
-            Not[
-             NumericQ[LIT`Private`dt]], LIT`Private`dt <= 0], 
-           Return[
-            Missing["InvalidReorthonormalizationTime"]]]; If[
-           Or[
-            Not[
-             IntegerQ[LIT`Private`transient]], LIT`Private`transient < 0, 
-            LIT`Private`transient >= LIT`Private`steps], 
-           Return[
-            Missing["InvalidTransientSteps"]]]; If[
-           Not[
-            Apply[And, 
-             Map[NumericQ, 
-              ReplaceAll[LIT`Private`vars, LIT`Private`initConds]]]], 
-           Return[
-            Missing["NonNumericInitialConditions"]]]; 
-         LIT`Private`initRules = LIT`Private`initConds; 
-         LIT`Private`tangentRows = IdentityMatrix[LIT`Private`dim]; 
-         LIT`Private`sums = ConstantArray[0., LIT`Private`dim]; 
-         LIT`Private`convergence = {}; 
-         Do[LIT`Private`stepResult = 
-            LIT`Private`computeOneStep[
-             LIT`Private`eqns, LIT`Private`vars, LIT`Private`time, 
-              LIT`Private`initRules, LIT`Private`tangentRows, LIT`Private`dt, 
-              LIT`Private`opts]; 
-           If[Head[LIT`Private`stepResult] === Missing, 
-             Return[LIT`Private`stepResult]]; 
-           LIT`Private`initRules = Part[LIT`Private`stepResult, 1]; 
-           LIT`Private`tangentRows = Part[LIT`Private`stepResult, 2]; 
-           LIT`Private`W = 
-            LIT`Private`gramSchmidtRows[LIT`Private`tangentRows]; 
-           LIT`Private`norms = Map[Norm, LIT`Private`W]; If[
-             Or[
-              Not[
-               LIT`Private`validVectorQ[LIT`Private`norms]], 
-              Min[LIT`Private`norms] <= 0], 
-             Return[
-              Missing["GramSchmidtFailed"]]]; 
-           If[LIT`Private`k > LIT`Private`transient, AddTo[LIT`Private`sums, 
-               Log[LIT`Private`norms]]; If[LIT`Private`storeConvergence, 
-               AppendTo[
-               LIT`Private`convergence, 
-                LIT`Private`sums/((LIT`Private`k - LIT`Private`transient) 
-                LIT`Private`dt)]]; Null]; 
-           LIT`Private`tangentRows = LIT`Private`W/LIT`Private`norms; Null, {
-           LIT`Private`k, LIT`Private`steps}]; 
-         LIT`Private`spectrum = 
-          LIT`Private`sums/((LIT`Private`steps - LIT`Private`transient) 
-           LIT`Private`dt); If[
-           TrueQ[
-            OptionValue[LIT`SortSpectrum]], LIT`Private`spectrum = 
-           Sort[LIT`Private`spectrum, Greater]]; 
-         If[LIT`Private`showPlot, Print[
-             LIT`Private`makeConvergencePlot[
-             LIT`Private`convergence, LIT`Private`spectrum, 
-              LIT`Private`plotExponents, LIT`Private`plotOpts]]; Null]; If[
-           TrueQ[
-            OptionValue[LIT`ReturnConvergence]], <|
-           "Spectrum" -> LIT`Private`spectrum, "Convergence" -> 
-            LIT`Private`convergence|>, LIT`Private`spectrum]]}], "SubValues" -> 
-    None, "DefaultValues" -> None, "NValues" -> None, "FormatValues" -> None, 
-    "Options" -> {
-     LIT`LyapunovSteps -> 3000, LIT`ReorthonormalizationTime -> 1, 
-      LIT`TransientSteps -> 0, LIT`ReturnConvergence -> False, LIT`ShowPlot -> 
-      False, LIT`PlotExponents -> Automatic, LIT`PlotOpts -> {}, 
-      LIT`SortSpectrum -> True, WorkingPrecision -> MachinePrecision, 
-      AccuracyGoal -> Automatic, PrecisionGoal -> Automatic, MaxStepSize -> 
-      Automatic, LIT`NDSolveMethod -> Automatic}, "Attributes" -> {Protected},
-     "FullName" -> "LIT`ComputeLyapunovSpectrum"|>, False]]], "Output",
- CellChangeTimes->{3.9918219267466288`*^9},
- CellLabel->"Out[9]=",ExpressionUUID->"614d147f-ec4b-4bda-8d35-ec4bbc593835"]
-}, Open  ]],
+ CellLabel->"In[4]:=",ExpressionUUID->"dd17888e-a92a-473c-9e06-411982871ace"],
 
 Cell[CellGroupData[{
 
@@ -990,7 +250,7 @@ Cell[BoxData[
   3.991715214368758*^9}, {3.991809442624653*^9, 3.9918094434303093`*^9}, {
   3.991821542139526*^9, 3.9918215508248253`*^9}, {3.991821638095071*^9, 
   3.991821664782749*^9}},
- CellLabel->"In[6]:=",ExpressionUUID->"8b7c7d9c-8d12-43f4-822a-0a91f9faca8a"],
+ CellLabel->"In[5]:=",ExpressionUUID->"8b7c7d9c-8d12-43f4-822a-0a91f9faca8a"],
 
 Cell[BoxData[
  TemplateBox[{
@@ -4416,10 +3676,11 @@ CD/azzoTNk2/l6STP9tMXEvqXx/L8c4+E51G2OyYzPztkIkrrk+kSbS3cyaS
      RowBox[{#, ",", 
        RowBox[{"Placed", "[", 
          RowBox[{#2, ",", "After"}], "]"}]}], "]"}]& )]], "Print",
- CellChangeTimes->{{3.9918216397904797`*^9, 3.991821666599071*^9}},
+ CellChangeTimes->{{3.9918216397904797`*^9, 3.991821666599071*^9}, 
+   3.991833314080597*^9},
  CellLabel->
   "During evaluation of \
-In[6]:=",ExpressionUUID->"8673fb17-837f-4f42-af4e-2d48b28529ca"],
+In[5]:=",ExpressionUUID->"0524cd5b-f7ab-4cd5-892d-1e57ad25d4c7"],
 
 Cell[BoxData[
  RowBox[{"{", 
@@ -4428,8 +3689,9 @@ Cell[BoxData[
  CellChangeTimes->{
   3.991749268951604*^9, 3.991809400586362*^9, 3.991809444269458*^9, 
    3.991809620451867*^9, 3.991809856860099*^9, 3.991810114809721*^9, 
-   3.9918102019277*^9, {3.99182163980221*^9, 3.991821666618034*^9}},
- CellLabel->"Out[6]=",ExpressionUUID->"b843efc4-190c-42de-9c9b-37e8629a971b"]
+   3.9918102019277*^9, {3.99182163980221*^9, 3.991821666618034*^9}, 
+   3.991833314099539*^9},
+ CellLabel->"Out[5]=",ExpressionUUID->"8e01e901-195d-4c3e-8238-bee0fa2c1152"]
 }, Open  ]]
 }, Open  ]],
 
@@ -28543,62 +27805,61 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[554, 20, 1754, 51, 296, "Text",ExpressionUUID->"e8fab907-d3be-4da6-9caf-710aa59707c5"],
-Cell[2311, 73, 144, 3, 42, "Text",ExpressionUUID->"2cb58c44-2124-4f86-9c74-b7504fc52110"],
-Cell[2458, 78, 195, 3, 36, "Input",ExpressionUUID->"03d5ad10-e4e4-43d3-834c-c6b7f191fc04"],
-Cell[2656, 83, 213, 4, 36, "Input",ExpressionUUID->"abaa82ea-aa1b-4d6a-99fb-99ea201465f7"],
+Cell[554, 20, 1799, 51, 296, "Text",ExpressionUUID->"e8fab907-d3be-4da6-9caf-710aa59707c5"],
+Cell[2356, 73, 144, 3, 42, "Text",ExpressionUUID->"2cb58c44-2124-4f86-9c74-b7504fc52110"],
+Cell[2503, 78, 195, 3, 36, "Input",ExpressionUUID->"03d5ad10-e4e4-43d3-834c-c6b7f191fc04"],
 Cell[CellGroupData[{
-Cell[2894, 91, 245, 4, 36, "Input",ExpressionUUID->"88bdf834-698f-4c9c-a5aa-8f604e6e478f"],
-Cell[3142, 97, 454, 11, 32, "Message",ExpressionUUID->"a9ad5c9c-4d23-4d92-92d3-37350f71986f"],
-Cell[3599, 110, 1050, 24, 87, "Print",ExpressionUUID->"eecf1687-2c6f-453b-b1fd-6018ce24222c"]
-}, Open  ]],
-Cell[4664, 137, 332, 6, 119, "Text",ExpressionUUID->"43a8ecf3-bb39-4580-b110-9aa5edac4e59"],
-Cell[4999, 145, 232, 5, 43, "Item",ExpressionUUID->"4e301b02-c7b3-44ad-b172-d160657d91a9"],
-Cell[5234, 152, 570, 10, 96, "Text",ExpressionUUID->"94ba439a-e684-46f7-b190-52dd7b4dc501"],
-Cell[5807, 164, 1194, 37, 36, "Input",ExpressionUUID->"e663f1fc-ca03-449b-a914-5b89e5345b55"],
-Cell[CellGroupData[{
-Cell[7026, 205, 187, 3, 43, "Item",ExpressionUUID->"26ba7a3a-6c15-49a6-a9f0-0abceb296e78"],
-Cell[CellGroupData[{
-Cell[7238, 212, 210, 3, 36, "Input",ExpressionUUID->"dd17888e-a92a-473c-9e06-411982871ace"],
-Cell[7451, 217, 33365, 732, 111, "Output",ExpressionUUID->"614d147f-ec4b-4bda-8d35-ec4bbc593835"]
+Cell[2723, 85, 305, 5, 36, "Input",ExpressionUUID->"abaa82ea-aa1b-4d6a-99fb-99ea201465f7"],
+Cell[3031, 92, 239, 3, 41, "Output",ExpressionUUID->"f7885cce-bce3-413f-b4bc-9f884133e175"]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[40853, 954, 1589, 38, 62, "Input",ExpressionUUID->"8b7c7d9c-8d12-43f4-822a-0a91f9faca8a"],
-Cell[42445, 994, 201239, 3427, 327, "Print",ExpressionUUID->"8673fb17-837f-4f42-af4e-2d48b28529ca"],
-Cell[243687, 4423, 465, 8, 41, "Output",ExpressionUUID->"b843efc4-190c-42de-9c9b-37e8629a971b"]
+Cell[3307, 100, 244, 4, 36, "Input",ExpressionUUID->"88bdf834-698f-4c9c-a5aa-8f604e6e478f"],
+Cell[3554, 106, 1123, 25, 87, "Print",ExpressionUUID->"5e219250-107a-4eef-abf7-77bce14097c7"]
+}, Open  ]],
+Cell[4692, 134, 338, 6, 80, "Text",ExpressionUUID->"43a8ecf3-bb39-4580-b110-9aa5edac4e59"],
+Cell[5033, 142, 232, 5, 43, "Item",ExpressionUUID->"4e301b02-c7b3-44ad-b172-d160657d91a9"],
+Cell[5268, 149, 570, 10, 96, "Text",ExpressionUUID->"94ba439a-e684-46f7-b190-52dd7b4dc501"],
+Cell[5841, 161, 1194, 37, 36, "Input",ExpressionUUID->"e663f1fc-ca03-449b-a914-5b89e5345b55"],
+Cell[CellGroupData[{
+Cell[7060, 202, 187, 3, 43, "Item",ExpressionUUID->"26ba7a3a-6c15-49a6-a9f0-0abceb296e78"],
+Cell[7250, 207, 210, 3, 36, "Input",ExpressionUUID->"dd17888e-a92a-473c-9e06-411982871ace"],
+Cell[CellGroupData[{
+Cell[7485, 214, 1589, 38, 62, "Input",ExpressionUUID->"8b7c7d9c-8d12-43f4-822a-0a91f9faca8a"],
+Cell[9077, 254, 201265, 3428, 327, "Print",ExpressionUUID->"0524cd5b-f7ab-4cd5-892d-1e57ad25d4c7"],
+Cell[210345, 3684, 491, 9, 41, "Output",ExpressionUUID->"8e01e901-195d-4c3e-8238-bee0fa2c1152"]
 }, Open  ]]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[244201, 4437, 547, 17, 43, "Item",ExpressionUUID->"d1ef41c0-9c2b-4ce7-9df6-85e3f0571f11"],
-Cell[244751, 4456, 1134, 28, 36, "Input",ExpressionUUID->"717f8618-5c28-4bfe-9d65-9acd542bc2a8"],
+Cell[210885, 3699, 547, 17, 43, "Item",ExpressionUUID->"d1ef41c0-9c2b-4ce7-9df6-85e3f0571f11"],
+Cell[211435, 3718, 1134, 28, 36, "Input",ExpressionUUID->"717f8618-5c28-4bfe-9d65-9acd542bc2a8"],
 Cell[CellGroupData[{
-Cell[245910, 4488, 208, 3, 36, "Input",ExpressionUUID->"65e3e453-22a9-401e-98c5-65caee3f9a64"],
-Cell[246121, 4493, 22473, 519, 111, "Output",ExpressionUUID->"d3c16e9d-b154-43f2-baf0-18ba249ae6fe"]
+Cell[212594, 3750, 208, 3, 36, "Input",ExpressionUUID->"65e3e453-22a9-401e-98c5-65caee3f9a64"],
+Cell[212805, 3755, 22473, 519, 111, "Output",ExpressionUUID->"d3c16e9d-b154-43f2-baf0-18ba249ae6fe"]
 }, Open  ]],
-Cell[268609, 5015, 902, 21, 36, "Input",ExpressionUUID->"263feb81-4926-44e0-a79a-0118f7191429"],
-Cell[269514, 5038, 203, 3, 36, "Input",ExpressionUUID->"81254975-a116-4bfe-b001-b65d439200f9"],
+Cell[235293, 4277, 902, 21, 36, "Input",ExpressionUUID->"263feb81-4926-44e0-a79a-0118f7191429"],
+Cell[236198, 4300, 203, 3, 36, "Input",ExpressionUUID->"81254975-a116-4bfe-b001-b65d439200f9"],
 Cell[CellGroupData[{
-Cell[269742, 5045, 1443, 32, 113, "Input",ExpressionUUID->"0b75f230-80b3-45b2-bbce-5fb185007024"],
-Cell[271188, 5079, 326932, 8945, 453, "Output",ExpressionUUID->"c9c859df-9f09-4306-b283-cfe2dabd5217"]
+Cell[236426, 4307, 1443, 32, 113, "Input",ExpressionUUID->"0b75f230-80b3-45b2-bbce-5fb185007024"],
+Cell[237872, 4341, 326932, 8945, 453, "Output",ExpressionUUID->"c9c859df-9f09-4306-b283-cfe2dabd5217"]
 }, Open  ]]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[598169, 14030, 552, 16, 43, "Item",ExpressionUUID->"7e0fb5fe-0089-42b0-9322-0c2f6a527c90"],
-Cell[598724, 14048, 1257, 31, 62, "Input",ExpressionUUID->"0b232c3a-28f8-438d-9259-27336accf1de"],
-Cell[599984, 14081, 203, 3, 36, "Input",ExpressionUUID->"f55db40b-e51a-4229-9bb9-0a692f0cbe6e"],
+Cell[564853, 13292, 552, 16, 43, "Item",ExpressionUUID->"7e0fb5fe-0089-42b0-9322-0c2f6a527c90"],
+Cell[565408, 13310, 1257, 31, 62, "Input",ExpressionUUID->"0b232c3a-28f8-438d-9259-27336accf1de"],
+Cell[566668, 13343, 203, 3, 36, "Input",ExpressionUUID->"f55db40b-e51a-4229-9bb9-0a692f0cbe6e"],
 Cell[CellGroupData[{
-Cell[600212, 14088, 1248, 27, 113, "Input",ExpressionUUID->"87411c0d-6ca3-4f6b-b529-bd436e9c75c7"],
-Cell[601463, 14117, 479585, 13608, 453, "Output",ExpressionUUID->"1ecd59fe-2c50-462c-8e59-db05e4f9a8eb"]
+Cell[566896, 13350, 1248, 27, 113, "Input",ExpressionUUID->"87411c0d-6ca3-4f6b-b529-bd436e9c75c7"],
+Cell[568147, 13379, 479585, 13608, 453, "Output",ExpressionUUID->"1ecd59fe-2c50-462c-8e59-db05e4f9a8eb"]
 }, Open  ]]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[1081097, 27731, 331, 6, 43, "Item",ExpressionUUID->"766d0618-e6d9-4a81-bc84-3f97127b70d7"],
-Cell[1081431, 27739, 784, 22, 36, "Input",ExpressionUUID->"8adbe52d-8b9c-4234-8cdf-3a544a6a6e2a"],
-Cell[1082218, 27763, 1370, 29, 62, "Input",ExpressionUUID->"be8e1f4a-af29-42f0-9eb9-38b05a9c7ebf"],
-Cell[1083591, 27794, 194, 3, 36, "Input",ExpressionUUID->"dcb8aac5-8288-4151-970d-34c2701852ab"],
+Cell[1047781, 26993, 331, 6, 43, "Item",ExpressionUUID->"766d0618-e6d9-4a81-bc84-3f97127b70d7"],
+Cell[1048115, 27001, 784, 22, 36, "Input",ExpressionUUID->"8adbe52d-8b9c-4234-8cdf-3a544a6a6e2a"],
+Cell[1048902, 27025, 1370, 29, 62, "Input",ExpressionUUID->"be8e1f4a-af29-42f0-9eb9-38b05a9c7ebf"],
+Cell[1050275, 27056, 194, 3, 36, "Input",ExpressionUUID->"dcb8aac5-8288-4151-970d-34c2701852ab"],
 Cell[CellGroupData[{
-Cell[1083810, 27801, 1475, 33, 138, "Input",ExpressionUUID->"dfe4d128-284b-4abf-8b43-8119d3085603"],
-Cell[1085288, 27836, 28312, 688, 453, "Output",ExpressionUUID->"5e875ce0-4cd8-464a-9406-8b7442614e49"]
+Cell[1050494, 27063, 1475, 33, 138, "Input",ExpressionUUID->"dfe4d128-284b-4abf-8b43-8119d3085603"],
+Cell[1051972, 27098, 28312, 688, 453, "Output",ExpressionUUID->"5e875ce0-4cd8-464a-9406-8b7442614e49"]
 }, Open  ]]
 }, Open  ]]
 }
