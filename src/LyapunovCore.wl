@@ -1,6 +1,8 @@
 (* ::Package:: *)
 
 (* ::Package:: *)
+(**)
+
 
 Unprotect[
  ComputeLyapunovSpectrum,
@@ -390,105 +392,197 @@ ComputeLyapunovSpectrum[
    steps,
    dt,
    transient,
-   initRules,
-   tangentRows,
+   rhs,
+   xvars,
+   jac,
+   \[Delta],
+   varEqs,
+   allVars,
+   allInits,
+   state,
+   newstate,
+   sol,
    W,
    norms,
    sums,
    convergence,
-   stepResult,
    k,
    spectrum,
    showPlot,
    storeConvergence,
    plotExponents,
-   plotOpts
+   plotOpts,
+   wp,
+   acc,
+   prec,
+   maxStep,
+   method,
+   ndsolveOptions
   },
-  
+
   dim = Length[vars];
-  
+
   If[
    Length[eqns] =!= dim,
    Return[Missing["DimensionMismatch"]]
   ];
-  
+
   time = extractTimeVariable[eqns];
-  
+
   If[
    Head[time] === Missing,
    Return[time]
   ];
-  
+
   steps = OptionValue[LyapunovSteps];
   dt = OptionValue[ReorthonormalizationTime];
   transient = OptionValue[TransientSteps];
   showPlot = TrueQ[OptionValue[ShowPlot]];
   plotExponents = OptionValue[PlotExponents];
   plotOpts = Flatten[{OptionValue[PlotOpts]}];
-  
+
   storeConvergence =
    TrueQ[OptionValue[ReturnConvergence]] || showPlot;
-  
+
   If[
    ! IntegerQ[steps] || steps <= 0,
    Return[Missing["InvalidLyapunovSteps"]]
   ];
-  
+
   If[
    ! NumericQ[dt] || dt <= 0,
    Return[Missing["InvalidReorthonormalizationTime"]]
   ];
-  
+
   If[
    ! IntegerQ[transient] || transient < 0 || transient >= steps,
    Return[Missing["InvalidTransientSteps"]]
   ];
-  
+
   If[
    ! And @@ (NumericQ /@ (vars /. initConds)),
    Return[Missing["NonNumericInitialConditions"]]
   ];
-  
-  initRules = initConds;
-  tangentRows = IdentityMatrix[dim];
+
+  xvars = (# [time] & /@ vars);
+  rhs = eqns[[All, 2]];
+  jac = makeJacobian[rhs, xvars];
+
+  varEqs =
+   Flatten[
+    Table[
+     \[Delta][i, j]'[time] ==
+      Sum[
+       jac[[i, l]] \[Delta][l, j][time],
+       {l, dim}
+      ],
+     {j, dim},
+     {i, dim}
+    ]
+   ];
+
+  allVars =
+   Join[
+    vars,
+    Flatten[
+     Table[
+      \[Delta][i, j],
+      {j, dim},
+      {i, dim}
+     ]
+    ]
+   ];
+
+  allInits =
+   Join[
+    Table[
+     vars[[i]][0] == (vars[[i]] /. initConds),
+     {i, dim}
+    ],
+    Flatten[
+     Table[
+      \[Delta][i, j][0] == IdentityMatrix[dim][[i, j]],
+      {j, dim},
+      {i, dim}
+     ]
+    ]
+   ];
+
+  wp = OptionValue[WorkingPrecision];
+  acc = OptionValue[AccuracyGoal];
+  prec = OptionValue[PrecisionGoal];
+  maxStep = OptionValue[MaxStepSize];
+  method = OptionValue[NDSolveMethod];
+
+  ndsolveOptions =
+   DeleteCases[
+    {
+     WorkingPrecision -> wp,
+     AccuracyGoal -> acc,
+     PrecisionGoal -> prec,
+     MaxStepSize -> maxStep,
+     Method -> method
+    },
+    _ -> Automatic
+   ];
+
   sums = ConstantArray[0., dim];
   convergence = {};
-  
-  Do[
-   
-   stepResult =
-    computeOneStep[
-     eqns,
-     vars,
-     time,
-     initRules,
-     tangentRows,
-     dt,
-     opts
-    ];
-   
-   If[
-    Head[stepResult] === Missing,
-    Return[stepResult]
+
+  state =
+   Check[
+    First@
+     NDSolve`ProcessEquations[
+      Join[
+       eqns,
+       varEqs,
+       allInits
+      ],
+      allVars,
+      time,
+      Sequence @@ ndsolveOptions
+     ],
+    Return[Missing["NDSolveProcessEquationsFailed"]]
    ];
-   
-   initRules = stepResult[[1]];
-   tangentRows = stepResult[[2]];
-   
-   W = gramSchmidtRows[tangentRows];
-   
+
+  Do[
+
+   newstate =
+    Check[
+     First@NDSolve`Reinitialize[state, allInits],
+     Return[Missing["NDSolveReinitializeFailed"]]
+    ];
+
+   Check[
+    NDSolve`Iterate[newstate, k dt],
+    Return[Missing["NDSolveIterateFailed"]]
+   ];
+
+   sol = NDSolve`ProcessSolutions[newstate];
+
+   W =
+    gramSchmidtRows[
+     Evaluate[
+      Table[
+       \[Delta][i, j][k dt],
+       {j, dim},
+       {i, dim}
+      ] /. sol
+     ]
+    ];
+
    norms = Norm /@ W;
-   
+
    If[
     ! validVectorQ[norms] || Min[norms] <= 0,
     Return[Missing["GramSchmidtFailed"]]
    ];
-   
+
    If[
     k > transient,
-    
+
     sums += Log[norms];
-    
+
     If[
      storeConvergence,
      AppendTo[
@@ -497,20 +591,33 @@ ComputeLyapunovSpectrum[
      ]
     ];
    ];
-   
-   tangentRows = W/norms;
-   
+
+   allInits =
+    Join[
+     Table[
+      vars[[i]][k dt] == (vars[[i]][k dt] /. sol),
+      {i, dim}
+     ],
+     Flatten[
+      Table[
+       \[Delta][i, j][k dt] == (W/norms)[[j, i]],
+       {j, dim},
+       {i, dim}
+      ]
+     ]
+    ];
+
    ,
    {k, steps}
   ];
-  
+
   spectrum = sums/((steps - transient) dt);
-  
+
   If[
    TrueQ[OptionValue[SortSpectrum]],
    spectrum = Sort[spectrum, Greater]
   ];
-  
+
   If[
    showPlot,
    Print[
@@ -522,15 +629,15 @@ ComputeLyapunovSpectrum[
     ]
    ];
   ];
-  
+
   If[
    TrueQ[OptionValue[ReturnConvergence]],
-   
+
    <|
     "Spectrum" -> spectrum,
     "Convergence" -> convergence
    |>,
-   
+
    spectrum
   ]
  ];
@@ -1026,32 +1133,32 @@ computeLITPoint[
  Module[
   {
    spectrumOpts,
+   spectra,
    vals,
    validVals,
+   divErrors,
    maxLyap,
    chaosCount,
    totalCount,
    chaosFraction,
+   maxDivError,
    k
   },
-  
+
   spectrumOpts = spectrumOptionsFromScanOptions[opts];
-  
-  vals =
+
+  spectra =
    If[
     TrueQ[parallel],
-    
+
     ParallelTable[
      Quiet[
       Check[
-       extractSelectedExponent[
-        ComputeLyapunovSpectrum[
-         eqns,
-         vars,
-         initGrid[[k]],
-         Sequence @@ spectrumOpts
-        ],
-        mapExponent
+       ComputeLyapunovSpectrum[
+        eqns,
+        vars,
+        initGrid[[k]],
+        Sequence @@ spectrumOpts
        ],
        Missing["Failed"]
       ]
@@ -1059,18 +1166,15 @@ computeLITPoint[
      {k, Length[initGrid]},
      DistributedContexts -> All
     ],
-    
+
     Table[
      Quiet[
       Check[
-       extractSelectedExponent[
-        ComputeLyapunovSpectrum[
-         eqns,
-         vars,
-         initGrid[[k]],
-         Sequence @@ spectrumOpts
-        ],
-        mapExponent
+       ComputeLyapunovSpectrum[
+        eqns,
+        vars,
+        initGrid[[k]],
+        Sequence @@ spectrumOpts
        ],
        Missing["Failed"]
       ]
@@ -1078,33 +1182,50 @@ computeLITPoint[
      {k, Length[initGrid]}
     ]
    ];
-  
+
+  vals =
+   extractSelectedExponent[#, mapExponent] & /@ spectra;
+
   validVals =
    Cases[
     vals,
     x_ /; validLyapunovValueQ[x]
    ];
-  
+
+  divErrors =
+   Cases[
+    spectra,
+    s_List /; VectorQ[s, validLyapunovValueQ] :> Abs[Total[s]]
+   ];
+
   If[
    Length[validVals] > 0,
-   
+
    maxLyap = Max[validVals];
    chaosCount = Count[validVals, x_ /; x > chaosThreshold];
    totalCount = Length[validVals];
    chaosFraction = N[chaosCount/totalCount];
    ,
-   
+
    maxLyap = 0;
    chaosCount = 0;
    totalCount = 0;
    chaosFraction = 0;
   ];
-  
+
+  maxDivError =
+   If[
+    Length[divErrors] > 0,
+    Max[divErrors],
+    Missing["NoValidSpectrum"]
+   ];
+
   {
    maxLyap,
    100 chaosFraction,
    chaosCount,
-   totalCount
+   totalCount,
+   maxDivError
   }
  ];
 
@@ -1148,6 +1269,7 @@ ComputeLIT[
    statusChaosPercent,
    statusChaoticIC,
    statusValidIC,
+   statusDivError,
    statusTime,
    statusText,
    computeOneParameterPoint,
@@ -1187,15 +1309,19 @@ ComputeLIT[
    Return[Missing["InvalidChaosThreshold"]]
   ];
   
-  tempDir = outputDirectory[OptionValue[LITTemporaryDirectory]];
-  prefix = makeRunPrefix[OptionValue[LITTemporaryPrefix]];
-  
-  combinedFile =
-   makeCombinedFileName[
-    tempDir,
-    prefix,
-    OptionValue[LITCombinedFileName]
-   ];
+  If[
+   tempExport,
+
+   tempDir = outputDirectory[OptionValue[LITTemporaryDirectory]];
+   prefix = makeRunPrefix[OptionValue[LITTemporaryPrefix]];
+
+   combinedFile =
+    makeCombinedFileName[
+     tempDir,
+     prefix,
+     OptionValue[LITCombinedFileName]
+    ];
+  ];
   
   statusIndex = 0;
   statusP1 = "-";
@@ -1204,6 +1330,7 @@ ComputeLIT[
   statusChaosPercent = "-";
   statusChaoticIC = "-";
   statusValidIC = "-";
+  statusDivError = "-";
   statusTime = "-";
   statusText = "initializing";
   
@@ -1278,13 +1405,15 @@ ComputeLIT[
       localResult[[1]],
       localResult[[2]],
       localResult[[3]],
-      localResult[[4]]
+      localResult[[4]],
+      localResult[[5]]
      };
     
     statusLmax = localResult[[1]];
     statusChaosPercent = localResult[[2]];
     statusChaoticIC = localResult[[3]];
     statusValidIC = localResult[[4]];
+    statusDivError = localResult[[5]];
     statusTime = Round[localT1 - localT0, 0.01];
     statusText = "done";
     
@@ -1300,6 +1429,8 @@ ComputeLIT[
       localResult[[3]],
       "/",
       localResult[[4]],
+      "    max|\[CapitalSigma] \!\(\*SubscriptBox[\(\[Lambda]\), \(i\)]\)| = ",
+      ScientificForm[localResult[[5]], 4],
       "    time = ",
       Round[localT1 - localT0, 0.01],
       " s"
@@ -1390,7 +1521,15 @@ Row[
        "    chaotic IC = ",
        Dynamic[statusChaoticIC],
        "/",
-       Dynamic[statusValidIC]
+       Dynamic[statusValidIC],
+       "    max|\[CapitalSigma] \!\(\*SubscriptBox[\(\[Lambda]\), \(i\)]\)| = ",
+       Dynamic[
+        If[
+         NumericQ[statusDivError],
+         ScientificForm[statusDivError, 4],
+         statusDivError
+        ]
+       ]
       }
      ],
      

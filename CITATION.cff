@@ -22,10 +22,10 @@ keywords:
   - numerical methods
 preferred-citation:
   type: article
-  title: "Lyapunov Integrability Test (LIT): a numerical framework for exploring integrability in continuous dynamical systems"
+  title: "Lyapunov Integrability Test (LIT): a systematic procedure for exploring integrability in continuous dynamical systems"
   authors:
     - family-names: "Szumiński"
       given-names: "Wojciech"
-  journal: "Nonlinear Dynamics"
+  journal: "Chaos: An Interdisciplinary Journal of Nonlinear Science"
   year: 2026
   status: "submitted"

@@ -1,6 +1,8 @@
 (* ::Package:: *)
 
 (* ::Package:: *)
+(**)
+
 
 Unprotect[
  PlotLyapunovMap,
@@ -103,7 +105,6 @@ scaledValue[\[Lambda]_, A_, B_, c_] :=
   
   Clip[v, {0, 1}]
  ];
-
 makeLegendTicks[A_, B_, c_, n_Integer] :=
  Module[
   {svals, vals},
@@ -112,7 +113,7 @@ makeLegendTicks[A_, B_, c_, n_Integer] :=
    B <= A,
    Return[
     {
-     {0, NumberForm[A, {4, 2}]},
+     {0, A},
      {1, NumberForm[B, {4, 2}]}
     }
    ]
@@ -125,7 +126,11 @@ makeLegendTicks[A_, B_, c_, n_Integer] :=
   Table[
    {
     svals[[i]],
-    NumberForm[vals[[i]], {4, 2}]
+    If[
+     i == 1,
+     A,
+     NumberForm[vals[[i]], {4, 2}]
+    ]
    },
    {i, Length[svals]}
   ]

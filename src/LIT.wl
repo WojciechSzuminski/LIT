@@ -122,10 +122,11 @@ additional fixed parameters.
 
 Output:
   By default the output rows have the form \
-{p1,p2,Lmax,ChaosPercent,ChaoticIC,ValidIC}, where Lmax is the maximum selected \
+{p1,p2,Lmax,ChaosPercent,ChaoticIC,ValidIC,MaxDivError}, where Lmax is the maximum selected \
 Lyapunov exponent over the initial-condition grid, ChaosPercent is computed using \
-ChaosThreshold, ChaoticIC is the number of chaotic initial conditions, and ValidIC \
-is the number of valid Lyapunov computations.
+ChaosThreshold, ChaoticIC is the number of chaotic initial conditions, ValidIC \
+is the number of valid Lyapunov computations, and MaxDivError is the maximum value \
+of Abs[Total[spectrum]] over the initial-condition grid.
 
 Main options:
   MapExponent -> 1 selects which Lyapunov exponent is used.
@@ -166,7 +167,7 @@ columns correspond to {x,y,value}.
 Typical data:
   Output from ComputeLyapunovMap: {p1,p2,lambda}.
   Output from ComputeLyapunovICMap: {index,x10,x20,...,lambda}.
-  Output from ComputeLIT: {p1,p2,Lmax,ChaosPercent,ChaoticIC,ValidIC}.
+  Output from ComputeLIT: {p1,p2,Lmax,ChaosPercent,ChaoticIC,ValidIC,MaxDivError}.
 
 Main options:
   DataColumns -> {1,2,3} selects columns used as x, y and plotted value.
@@ -191,7 +192,7 @@ to LIT data.
 
 Input:
   data is usually the output of ComputeLIT, with rows of the form \
-{p1,p2,Lmax,ChaosPercent,ChaoticIC,ValidIC}.
+{p1,p2,Lmax,ChaosPercent,ChaoticIC,ValidIC,MaxDivError}.
 
 Default behavior:
   PlotLITMap[data] typically plots the Lmax column using DataColumns -> {1,2,3} \
@@ -278,13 +279,14 @@ ProgressPrint::usage =
 "ProgressPrint -> True or False is an option of ComputeLIT. If True, text status \
 information is printed during the parameter scan, including the current parameter \
 values, Lmax, chaos percentage, number of chaotic and valid initial conditions, \
-and computation time for the current parameter pair.";
+the maximum absolute sum of Lyapunov exponents, and computation time for the current parameter pair.";
 
 ShowStatusBar::usage =
 "ShowStatusBar -> True or False is an option of ComputeLIT. If True, a dynamic \
 status bar is displayed during the parameter scan. It shows the number of completed \
 parameter points, current parameter values, current Lmax, chaos percentage, number \
-of chaotic and valid initial conditions, and the time for the last parameter point.";
+of chaotic and valid initial conditions, the maximum absolute sum of Lyapunov exponents, \
+and the time for the last parameter point.";
 
 LITTemporaryExport::usage =
 "LITTemporaryExport -> True or False is an option of ComputeLIT. If True, each \
@@ -419,8 +421,8 @@ LITInfo[] :=
   {
    Style["LIT \[LongDash] Lyapunov Integrability Test", Bold, 14],
    "",
-   "Author: Wojciech Szumiński",
-   "Affiliation: Institute of Physics, University of Zielona Góra",
+   "Author: Wojciech Szumi\:0144ski",
+   "Affiliation: Institute of Physics, University of Zielona G\[OAcute]ra",
    "",
    Style["Main computational functions:", Bold],
    Grid[
@@ -487,7 +489,7 @@ If[
   Column[
    {
     Style["LIT \[LongDash] Lyapunov Integrability Test", Bold, 14],
-    "Author: Wojciech Szumiński, University of Zielona Góra",
+    "Author: Wojciech Szumi\:0144ski, University of Zielona G\[OAcute]ra",
     "Main functions: ComputeLyapunovSpectrum, MaxLyapunovExponent, ComputeLyapunovMap, ComputeLyapunovICMap, ComputeLIT, PlotLyapunovMap, PlotLITMap.",
     "Use LITInfo[] for more information."
    },
