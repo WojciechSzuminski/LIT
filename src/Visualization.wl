@@ -17,7 +17,8 @@ Unprotect[
  SquareEdgeOpacity,
  SquareEdgeColor,
  ContourLevel,
- LegendTicksNumber
+ LegendTicksNumber,
+ DataColumns
 ];
 
 Options[PlotLyapunovMap] = {
@@ -55,7 +56,8 @@ Options[PlotLyapunovMap] = {
    PlotRange -> Automatic,
    PlotLegends -> True,
    LegendLabel -> "\!\(\*SubscriptBox[\(\[Lambda]\), \(1\)]\)",
-   LegendTicksNumber -> 5
+   LegendTicksNumber -> 5,
+   DataColumns -> {1, 2, 3}
 };
 
 Options[PlotLITMap] = Options[PlotLyapunovMap];
@@ -65,11 +67,17 @@ validLyapunovMapDataQ[data_] :=
   Length[Dimensions[data]] == 2 &&
   Dimensions[data][[2]] >= 3;
 
-cleanLyapunovData[data_, threshold_, floor_] :=
+validDataColumnsQ[data_, columns_] :=
+ MatchQ[columns, {_Integer, _Integer, _Integer}] &&
+  DuplicateFreeQ[columns] &&
+  Min[columns] >= 1 &&
+  Max[columns] <= Dimensions[data][[2]];
+
+cleanLyapunovData[data_, columns_, threshold_, floor_] :=
  Module[
   {clean},
   
-  clean = data[[All, {1, 2, 3}]];
+  clean = data[[All, columns]];
   
   clean[[All, 3]] =
    clean[[All, 3]] /. x_ /; NumericQ[x] && x <= threshold -> floor;
@@ -283,6 +291,7 @@ PlotLyapunovMap[
    squareEdgeThickness,
    squareEdgeOpacity,
    squareEdgeColor,
+   dataColumns,
    cleanData,
    A,
    B,
@@ -323,6 +332,12 @@ PlotLyapunovMap[
   squareEdgeThickness = OptionValue[SquareEdgeThickness];
   squareEdgeOpacity = OptionValue[SquareEdgeOpacity];
   squareEdgeColor = OptionValue[SquareEdgeColor];
+  dataColumns = OptionValue[DataColumns];
+  
+  If[
+   ! validDataColumnsQ[data, dataColumns],
+   Return[Missing["InvalidDataColumns"]]
+  ];
   
   If[
    ! NumericQ[threshold] || threshold <= 0,
@@ -356,7 +371,7 @@ PlotLyapunovMap[
    Return[Missing["InvalidSquareEdgeOpacity"]]
   ];
   
-  cleanData = cleanLyapunovData[data, threshold, floor];
+  cleanData = cleanLyapunovData[data, dataColumns, threshold, floor];
   
   A = floor;
   B = Max[cleanData[[All, 3]]];
@@ -519,5 +534,6 @@ Protect[
  SquareEdgeOpacity,
  SquareEdgeColor,
  ContourLevel,
- LegendTicksNumber
+ LegendTicksNumber,
+ DataColumns
 ];
