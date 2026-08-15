@@ -52,7 +52,7 @@ Options[PlotLyapunovMap] = {
    LabelStyle -> Black,
    AspectRatio -> 1,
    ImageSize -> 300,
-   ImagePadding -> {{35, 70}, {41, 10}},
+   ImagePadding -> {{40,0},{40,10}},
    PlotRange -> Automatic,
    PlotLegends -> True,
    LegendLabel -> "\!\(\*SubscriptBox[\(\[Lambda]\), \(1\)]\)",
@@ -113,6 +113,27 @@ scaledValue[\[Lambda]_, A_, B_, c_] :=
   
   Clip[v, {0, 1}]
  ];
+ formatLegendValue[x_?NumericQ] :=
+ Module[
+  {p, y, digits},
+  
+  If[x == 0, Return["0"]];
+  
+  p = Floor[Log10[Abs[x]]];
+  y = Round[x, N[10^p]];
+  digits = Max[0, -p];
+  
+  ToString[
+   NumberForm[
+    y,
+    {Infinity, digits},
+    NumberPadding -> {"", ""},
+    NumberPoint -> "."
+   ],
+   StandardForm
+  ]
+ ];
+ 
 makeLegendTicks[A_, B_, c_, n_Integer] :=
  Module[
   {svals, vals},
@@ -121,8 +142,8 @@ makeLegendTicks[A_, B_, c_, n_Integer] :=
    B <= A,
    Return[
     {
-     {0, A},
-     {1, NumberForm[B, {4, 2}]}
+     {0, formatLegendValue[A]},
+     {1, formatLegendValue[B]}
     }
    ]
   ];
@@ -136,8 +157,8 @@ makeLegendTicks[A_, B_, c_, n_Integer] :=
     svals[[i]],
     If[
      i == 1,
-     A,
-     NumberForm[vals[[i]], {4, 2}]
+     formatLegendValue[A],
+     formatLegendValue[vals[[i]]]
     ]
    },
    {i, Length[svals]}
@@ -246,34 +267,156 @@ makeLyapunovLegend[
    B_,
    c_,
    imageSize_,
+   imagePadding_,
+   aspectRatio_,
    legendLabel_,
    legendTicksNumber_
 ] :=
- BarLegend[
+ Module[
   {
-   Function[
-    s,
-    ColorData[colorScheme][s]
-   ],
-   {0, 1}
+   leftPadding,
+   rightPadding,
+   bottomPadding,
+   topPadding,
+   frameWidth,
+   frameHeight,
+   totalHeight,
+   barWidth,
+   tickLength,
+   tickGap,
+   labelX,
+   legendWidth,
+   ticks,
+   nStrips,
+   strips,
+   tickGraphics
   },
-  LegendMarkerSize -> imageSize - 77,
-  LabelStyle -> {
-    Black,
-    FontFamily -> "Times New Roman",
-    FontSize -> 11
-  },
-  Ticks -> makeLegendTicks[A, B, c, legendTicksNumber],
-  LegendLabel ->
-   Placed[
-    Style[
-     Rotate[legendLabel, 90 Degree],
-     FontFamily -> "Times New Roman",
-     FontSize -> 15
+
+  leftPadding = imagePadding[[1, 1]];
+  rightPadding = imagePadding[[1, 2]];
+  bottomPadding = imagePadding[[2, 1]];
+  topPadding = imagePadding[[2, 2]];
+
+  frameWidth =
+   imageSize - leftPadding - rightPadding;
+
+  frameHeight =
+   aspectRatio frameWidth;
+
+  totalHeight =
+   bottomPadding + frameHeight + topPadding;
+
+  barWidth = 14;
+  tickLength = 4;
+  tickGap = 5;
+  labelX = barWidth + tickLength + 28;
+  legendWidth = labelX + 25;
+
+  ticks =
+   makeLegendTicks[
+    A,
+    B,
+    c,
+    legendTicksNumber
+   ];
+
+  nStrips = 1000;
+
+  strips =
+   Raster[
+    Table[
+     {
+      List @@
+       ColorConvert[
+        ColorData[colorScheme][N[i/(nStrips - 1)]],
+        "RGB"
+       ]
+     },
+     {i, 0, nStrips - 1}
     ],
-    Right
-   ],
-  LegendMargins -> {{-60, 0}, {0, -17}}
+    {
+     {0, bottomPadding},
+     {barWidth, bottomPadding + frameHeight}
+    }
+   ];
+
+  tickGraphics =
+   Flatten[
+    Table[
+     With[
+      {
+       s = ticks[[i, 1]],
+       lab = ticks[[i, 2]],
+       y = bottomPadding + frameHeight ticks[[i, 1]]
+      },
+      {
+       Black,
+       Thickness[0.0015],
+       Line[
+        {
+         {barWidth, y},
+         {barWidth + tickLength, y}
+        }
+       ],
+       Text[
+        Style[
+         lab,
+         Black,
+         FontFamily -> "Times New Roman",
+         FontSize -> 11
+        ],
+        {
+         barWidth + tickLength + tickGap,
+         y
+        },
+        {-1, 0}
+       ]
+      }
+     ],
+     {i, Length[ticks]}
+    ],
+    1
+   ];
+
+  Graphics[
+   {
+    strips,
+    Black,
+    Thickness[0.0015],
+    Line[
+     {
+      {0, bottomPadding},
+      {barWidth, bottomPadding},
+      {barWidth, bottomPadding + frameHeight},
+      {0, bottomPadding + frameHeight},
+      {0, bottomPadding}
+     }
+    ],
+    tickGraphics,
+    Text[
+     Rotate[
+      Style[
+       legendLabel,
+       FontFamily -> "Times New Roman",
+       FontSize -> 15
+      ],
+      90 Degree
+     ],
+     {
+      labelX,
+      bottomPadding + frameHeight/2
+     }
+    ]
+   },
+   PlotRange -> {
+    {-1, legendWidth},
+    {0, totalHeight}
+   },
+   PlotRangePadding -> None,
+   ImagePadding -> 0,
+   AspectRatio -> totalHeight/legendWidth,
+   ImageSize -> {legendWidth, totalHeight}
+  ]
  ];
 
 PlotLyapunovMap[
@@ -486,13 +629,20 @@ PlotLyapunovMap[
      B,
      c,
      OptionValue[ImageSize],
+     imagePadding,
+     OptionValue[AspectRatio],
      legendLabel,
      legendTicksNumber
     ];
    
    Legended[
     plot,
-    Placed[legend, Right]
+    Placed[Row[
+   {
+    Spacer[12],
+    legend
+   }
+  ], Right]
    ],
    
    plot
