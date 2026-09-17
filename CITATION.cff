@@ -11,8 +11,8 @@ repository-code: "https://github.com/WojciechSzuminski/LIT"
 url: "https://github.com/WojciechSzuminski/LIT"
 license: "MIT"
 version: "1.0.0"
-date-released: "2026-06-30"
-abstract: "LIT is a Mathematica package for computing Lyapunov spectra, Lyapunov maps, and Lyapunov Integrability Test diagrams for continuous-time dynamical systems."
+date-released: "2026-09-15"
+abstract: "LIT is a Mathematica package for computing Lyapunov spectra, one-parameter Lyapunov diagrams, two-dimensional Lyapunov maps, and Lyapunov Integrability Test diagnostics for continuous-time dynamical systems, with parameter and initial-condition scans, transient removal, parallel computation, and dedicated visualization tools."
 keywords:
   - Lyapunov exponents
   - integrability

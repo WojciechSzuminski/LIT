@@ -6,18 +6,23 @@
 
 Unprotect[
  ComputeLyapunovSpectrum,
+ ComputeLyapunovDiagram,
  MaxLyapunovExponent,
  ComputeLyapunovMap,
- ComputeLyapunovICMap,
  ComputeLIT,
  InitializeLITParallel,
  LyapunovSteps,
  ReorthonormalizationTime,
+ TransientTime,
  TransientSteps,
  ReturnConvergence,
  ShowPlot,
  PlotExponents,
  PlotOpts,
+ PlotRangeFactor,
+ ImageExport,
+ ExponentColors,
+ LyapunovLegendPosition,
  SortSpectrum,
  NDSolveMethod,
  MapExponent,
@@ -25,10 +30,10 @@ Unprotect[
  ChaosThreshold,
  ProgressPrint,
  ShowStatusBar,
- LITTemporaryExport,
  LITTemporaryDirectory,
  LITTemporaryPrefix,
- LITCombinedFileName
+ LITCombinedFileName,
+ ExportData
 ];
 
 InitializeLITParallel[pkgPath_String] :=
@@ -52,11 +57,16 @@ InitializeLITParallel[pkgPath_String] :=
 Options[ComputeLyapunovSpectrum] = {
    LyapunovSteps -> 3000,
    ReorthonormalizationTime -> 1,
+   TransientTime -> 0,
    TransientSteps -> 0,
    ReturnConvergence -> False,
    ShowPlot -> False,
    PlotExponents -> Automatic,
    PlotOpts -> {},
+   PlotRangeFactor -> 1.5,
+   ImageExport -> True,
+   ExponentColors -> Automatic,
+   LyapunovLegendPosition -> {0.55, 1},
    SortSpectrum -> True,
    WorkingPrecision -> MachinePrecision,
    AccuracyGoal -> Automatic,
@@ -65,34 +75,57 @@ Options[ComputeLyapunovSpectrum] = {
    NDSolveMethod -> Automatic
 };
 
-Options[ComputeLyapunovMap] =
+Options[ComputeLyapunovDiagram] =
  Join[
-  Options[ComputeLyapunovSpectrum],
+  DeleteCases[Options[ComputeLyapunovSpectrum], ImageExport -> _],
   {
-   MapExponent -> 1,
-   Parallelization -> False
+   Parallelization -> False,
+   ExportData -> False
   }
  ];
 
-Options[ComputeLyapunovICMap] =
+Options[ComputeLyapunovMap] =
  Join[
-  Options[ComputeLyapunovSpectrum],
+  DeleteCases[Options[ComputeLyapunovSpectrum], ImageExport -> _],
   {
    MapExponent -> 1,
-   Parallelization -> False
+   Parallelization -> False,
+   ExportData -> False
   }
+ ];
+
+
+imageDateString[] :=
+ DateString[{"Day", "_", "Month", "_", "Year", "_", "Hour", "_", "Minute", "_", "Second"}];
+
+validImageExportOptionQ[x_] :=
+ MatchQ[x, True | False];
+
+imageExportEnabledQ[x_] :=
+ TrueQ[x];
+
+exportPDFImage[graphic_, dir_, prefix_, imageExport_] :=
+ Module[{file},
+  If[! imageExportEnabledQ[imageExport], Return[None]];
+  If[! DirectoryQ[dir],
+   CreateDirectory[dir, CreateIntermediateDirectories -> True]
+  ];
+  file = FileNameJoin[{dir, prefix <> "_" <> imageDateString[] <> ".pdf"}];
+  Export[file, graphic, "PDF", ImageResolution -> 100];
+  Print["Image exported as PDF to: ", file];
+  file
  ];
 
 Options[ComputeLIT] =
  Join[
-  Options[ComputeLyapunovSpectrum],
+  DeleteCases[Options[ComputeLyapunovSpectrum], ImageExport -> _],
   {
    MapExponent -> 1,
    Parallelization -> True,
    ChaosThreshold -> 0.008,
    ProgressPrint -> True,
    ShowStatusBar -> True,
-   LITTemporaryExport -> True,
+   ExportData -> True,
    LITTemporaryDirectory -> Automatic,
    LITTemporaryPrefix -> Automatic,
    LITCombinedFileName -> Automatic
@@ -162,6 +195,79 @@ makeJacobian[rhs_List, xvars_List] :=
   D[rhs[[i]], xvars[[j]]],
   {i, Length[rhs]},
   {j, Length[xvars]}
+ ];
+
+
+advanceTransientState[
+   eqns_List,
+   vars_List,
+   time_,
+   initRules_List,
+   transientTime_?NumericQ,
+   opts : OptionsPattern[ComputeLyapunovSpectrum]
+] :=
+ Module[
+  {
+   stateInits,
+   wp,
+   acc,
+   prec,
+   maxStep,
+   method,
+   ndsolveOptions,
+   sol,
+   stateOut
+  },
+
+  If[transientTime == 0, Return[initRules]];
+
+  stateInits =
+   Table[
+    vars[[i]][0] == (vars[[i]] /. initRules),
+    {i, Length[vars]}
+   ];
+
+  wp = OptionValue[WorkingPrecision];
+  acc = OptionValue[AccuracyGoal];
+  prec = OptionValue[PrecisionGoal];
+  maxStep = OptionValue[MaxStepSize];
+  method = OptionValue[NDSolveMethod];
+
+  ndsolveOptions =
+   DeleteCases[
+    {
+     WorkingPrecision -> wp,
+     AccuracyGoal -> acc,
+     PrecisionGoal -> prec,
+     MaxStepSize -> maxStep,
+     Method -> method
+    },
+    _ -> Automatic
+   ];
+
+  sol =
+   Check[
+    NDSolveValue[
+     Join[eqns, stateInits],
+     vars,
+     {time, 0, transientTime},
+     Sequence @@ ndsolveOptions
+    ],
+    Return[Missing["TransientIntegrationFailed"]]
+   ];
+
+  stateOut =
+   Table[
+    sol[[i]][transientTime],
+    {i, Length[vars]}
+   ];
+
+  If[
+   ! validVectorQ[stateOut],
+   Return[Missing["InvalidTransientState"]]
+  ];
+
+  Thread[vars -> stateOut]
  ];
 
 computeOneStep[
@@ -339,45 +445,124 @@ makeConvergencePlot[
    convergence_List,
    spectrum_List,
    plotExponents_,
-   plotOpts_List
+   exponentColors_,
+   legendPosition_,
+   plotOpts_List,
+   steps_,
+   dt_,
+   plotRangeFactor_
 ] :=
  Module[
-  {dim, inds, data, legends, defaultPlotOpts},
-  
+  {
+   dim,
+   inds,
+   data,
+   colors,
+   styles,
+   legends,
+   legend,
+   yMin,
+   yMax,
+   yPlotRange,
+   defaultPlotOpts
+  },
+
   dim = Length[spectrum];
-  
+
   inds = normalizePlotExponents[plotExponents, dim];
-  
+
   data =
    If[
     Length[convergence] == 0,
     {},
-    Transpose[convergence][[inds]]
+    Table[
+     Transpose[{
+       Range[Length[convergence]] dt,
+       Transpose[convergence][[i]]
+      }],
+     {i, inds}
+    ]
    ];
-  
+
+  colors =
+   Which[
+    exponentColors === Automatic,
+    Take[
+     Join[
+      {Black, Darker[Blue, 0.2], Darker[Red, 0.2]},
+      ColorData[97, "ColorList"]
+     ],
+     Length[inds]
+    ],
+
+    ListQ[exponentColors] && Length[exponentColors] >= Length[inds],
+    Take[exponentColors, Length[inds]],
+
+    True,
+    Take[
+     Join[
+      {Black, Darker[Blue, 0.2], Darker[Red, 0.2]},
+      ColorData[97, "ColorList"]
+     ],
+     Length[inds]
+    ]
+   ];
+
+  styles =
+   Directive[#, AbsoluteThickness[1.5]] & /@ colors;
+
   legends =
    Table[
     Subscript["\[Lambda]", i],
     {i, inds}
    ];
-  
+
+  legend =
+   Placed[
+    LineLegend[
+   Directive[#, AbsoluteThickness[3.0]] & /@ colors,
+     legends,
+     LegendLayout -> "Row",
+     LegendMarkerSize -> {40, 2},
+     LabelStyle -> {
+      Black,
+      FontFamily -> "Times New Roman",
+      FontSize -> 16
+     },
+     LegendMargins -> 15
+    ],
+    legendPosition
+   ];
+
+  (* Default vertical plot range is determined only from the
+     final stored Lyapunov spectrum. *)
+  If[
+   Length[convergence] > 0 && VectorQ[Last[convergence], NumericQ],
+   yMin = Min[Last[convergence]];
+   yMax = Max[Last[convergence]];
+   yPlotRange = {plotRangeFactor yMin, plotRangeFactor yMax};
+   If[yPlotRange[[1]] == yPlotRange[[2]], yPlotRange = All],
+   yPlotRange = All
+  ];
+
   defaultPlotOpts = {
-    PlotRange -> All,
+    PlotRange -> {{0, steps dt}, yPlotRange},
     Frame -> True,
     Axes -> False,
     FrameLabel -> {
       "renormalization step",
       "Lyapunov exponent"
     },
-    PlotLegends -> legends,
+    PlotStyle -> styles,
+    PlotLegends -> legend,
     ImageSize -> Large
   };
-  
+
   ListLinePlot[
    data,
    Evaluate[Sequence @@ Join[plotOpts, defaultPlotOpts]]
   ]
- ];
+ ]
 
 ComputeLyapunovSpectrum[
    eqns_List,
@@ -391,7 +576,9 @@ ComputeLyapunovSpectrum[
    time,
    steps,
    dt,
+   transientTime,
    transient,
+   effectiveInitConds,
    rhs,
    xvars,
    jac,
@@ -412,6 +599,11 @@ ComputeLyapunovSpectrum[
    storeConvergence,
    plotExponents,
    plotOpts,
+   exponentColors,
+   legendPosition,
+   imageExport,
+   convergencePlot,
+   imageDir,
    wp,
    acc,
    prec,
@@ -436,10 +628,15 @@ ComputeLyapunovSpectrum[
 
   steps = OptionValue[LyapunovSteps];
   dt = OptionValue[ReorthonormalizationTime];
+  transientTime = OptionValue[TransientTime];
   transient = OptionValue[TransientSteps];
   showPlot = TrueQ[OptionValue[ShowPlot]];
   plotExponents = OptionValue[PlotExponents];
   plotOpts = Flatten[{OptionValue[PlotOpts]}];
+  exponentColors = OptionValue[ExponentColors];
+  legendPosition = OptionValue[LyapunovLegendPosition];
+  imageExport = OptionValue[ImageExport];
+  If[! validImageExportOptionQ[imageExport], Return[Missing["InvalidImageExport"]]];
 
   storeConvergence =
    TrueQ[OptionValue[ReturnConvergence]] || showPlot;
@@ -455,6 +652,11 @@ ComputeLyapunovSpectrum[
   ];
 
   If[
+   ! NumericQ[transientTime] || transientTime < 0,
+   Return[Missing["InvalidTransientTime"]]
+  ];
+
+  If[
    ! IntegerQ[transient] || transient < 0 || transient >= steps,
    Return[Missing["InvalidTransientSteps"]]
   ];
@@ -462,6 +664,21 @@ ComputeLyapunovSpectrum[
   If[
    ! And @@ (NumericQ /@ (vars /. initConds)),
    Return[Missing["NonNumericInitialConditions"]]
+  ];
+
+  effectiveInitConds =
+   advanceTransientState[
+    eqns,
+    vars,
+    time,
+    initConds,
+    transientTime,
+    opts
+   ];
+
+  If[
+   Head[effectiveInitConds] === Missing,
+   Return[effectiveInitConds]
   ];
 
   xvars = (# [time] & /@ vars);
@@ -496,7 +713,7 @@ ComputeLyapunovSpectrum[
   allInits =
    Join[
     Table[
-     vars[[i]][0] == (vars[[i]] /. initConds),
+     vars[[i]][0] == (vars[[i]] /. effectiveInitConds),
      {i, dim}
     ],
     Flatten[
@@ -619,14 +836,23 @@ ComputeLyapunovSpectrum[
   ];
 
   If[
-   showPlot,
-   Print[
-    makeConvergencePlot[
+   showPlot || imageExportEnabledQ[imageExport],
+   convergencePlot = makeConvergencePlot[
      convergence,
      spectrum,
      plotExponents,
-     plotOpts
-    ]
+     exponentColors,
+     legendPosition,
+     plotOpts,
+     steps,
+     dt,
+     OptionValue[PlotRangeFactor]
+    ];
+   If[showPlot, Print[convergencePlot]];
+   If[
+    imageExportEnabledQ[imageExport],
+    imageDir = Quiet[Check[NotebookDirectory[], Directory[]]];
+    exportPDFImage[convergencePlot, imageDir, "Working_Lyapunov_spectrum", imageExport];
    ];
   ];
 
@@ -686,6 +912,178 @@ MaxLyapunovExponent[
   ]
  ];
 
+computeDiagramPoint[
+   eqns_List,
+   vars_List,
+   initConds_List,
+   pspec_List,
+   fixedRules_List,
+   pval_?NumericQ,
+   opts : OptionsPattern[ComputeLyapunovDiagram]
+] :=
+ Module[
+  {
+   p,
+   rulesNow,
+   eqnsNow,
+   initNow,
+   spectrum,
+   spectrumOpts,
+   spectrumList,
+   sortedSpectrum,
+   partialSums,
+   j,
+   kaplanYorkeDimension,
+   lyapunovSum
+  },
+
+  p = pspec[[1]];
+  rulesNow = Join[{p -> pval}, fixedRules];
+
+  eqnsNow = eqns /. rulesNow;
+  initNow = initConds /. rulesNow;
+
+  spectrumOpts = spectrumOptionsFromScanOptions[opts];
+
+  spectrum =
+   ComputeLyapunovSpectrum[
+    eqnsNow,
+    vars,
+    initNow,
+    Sequence @@ spectrumOpts
+   ];
+
+  spectrumList =
+   Which[
+    ListQ[spectrum] && Length[spectrum] == Length[vars],
+    spectrum,
+
+    AssociationQ[spectrum] &&
+     KeyExistsQ[spectrum, "Spectrum"] &&
+     ListQ[spectrum["Spectrum"]] &&
+     Length[spectrum["Spectrum"]] == Length[vars],
+    spectrum["Spectrum"],
+
+    True,
+    Missing["Failed"]
+   ];
+
+  If[
+   MissingQ[spectrumList],
+   Return[
+    Join[
+     {pval},
+     ConstantArray[Missing["Failed"], Length[vars] + 2]
+    ]
+   ]
+  ];
+
+  (* The Kaplan--Yorke dimension is computed from a decreasingly sorted
+     copy of the spectrum, independently of SortSpectrum. *)
+  sortedSpectrum = Reverse @ Sort[N @ spectrumList];
+  partialSums = Accumulate[sortedSpectrum];
+  j = LengthWhile[partialSums, # >= 0 &];
+
+  kaplanYorkeDimension =
+   Which[
+    j == 0,
+    0.,
+
+    j >= Length[sortedSpectrum],
+    N @ Length[sortedSpectrum],
+
+    True,
+    N[j + partialSums[[j]]/Abs[sortedSpectrum[[j + 1]]]]
+   ];
+
+  lyapunovSum = Total[spectrumList];
+
+  Join[{pval}, spectrumList, {kaplanYorkeDimension, lyapunovSum}]
+ ];
+
+ComputeLyapunovDiagram[
+   eqns_List,
+   vars_List,
+   initConds_List,
+   pspec_List,
+   fixedRules_List : {},
+   opts : OptionsPattern[]
+] :=
+ Module[
+  {
+   pvals,
+   parallel,
+   exportData,
+   rows,
+   k,
+   exportFile
+  },
+
+  If[
+   ! validParameterSpecQ[pspec],
+   Return[Missing["InvalidParameterSpecification"]]
+  ];
+
+  If[
+   ! MatchQ[fixedRules, {___Rule}],
+   Return[Missing["InvalidFixedParameterRules"]]
+  ];
+
+  pvals = parameterValues[pspec];
+  parallel = TrueQ[OptionValue[Parallelization]];
+  exportData = TrueQ[OptionValue[ExportData]];
+
+  rows =
+   If[
+    parallel,
+
+    ParallelTable[
+     computeDiagramPoint[
+      eqns,
+      vars,
+      initConds,
+      pspec,
+      fixedRules,
+      pvals[[k]],
+      opts
+     ],
+     {k, Length[pvals]},
+     DistributedContexts -> All
+    ],
+
+    Table[
+     computeDiagramPoint[
+      eqns,
+      vars,
+      initConds,
+      pspec,
+      fixedRules,
+      pvals[[k]],
+      opts
+     ],
+     {k, Length[pvals]}
+    ]
+   ];
+
+  If[
+   exportData,
+   Module[{baseDir, exportDir, stamp},
+    baseDir = Quiet[Check[NotebookDirectory[], Directory[]]];
+    stamp = dateString[];
+    exportDir = FileNameJoin[{baseDir, "Lyapunov_Diagram_data_" <> stamp}];
+    If[! DirectoryQ[exportDir],
+     CreateDirectory[exportDir, CreateIntermediateDirectories -> True]
+    ];
+    $LITLastLyapunovDiagramDirectory = exportDir;
+    exportFile = FileNameJoin[{exportDir, "LyapunovDiagram_" <> stamp <> ".dat"}];
+    Export[exportFile, rows, "Table"];
+    Print["Lyapunov diagram data exported as Table to: ", exportFile];
+   ]
+  ];
+
+  rows
+ ];
+
 parameterValues[{par_Symbol, pmin_, pmax_, pstep_}] :=
  N @ Range[pmin, pmax, pstep];
 
@@ -699,12 +1097,13 @@ spectrumOptionsFromScanOptions[opts___] :=
     Flatten[{opts}],
     (ShowPlot | ReturnConvergence | PlotExponents | PlotOpts |
        MapExponent | Parallelization | ChaosThreshold | ProgressPrint |
-       ShowStatusBar | LITTemporaryExport | LITTemporaryDirectory |
-       LITTemporaryPrefix | LITCombinedFileName) -> _
+       ShowStatusBar | ExportData | LITTemporaryDirectory |
+       LITTemporaryPrefix | LITCombinedFileName | ImageExport) -> _
    ],
    {
     ShowPlot -> False,
-    ReturnConvergence -> False
+    ReturnConvergence -> False,
+    ImageExport -> False
    }
   ],
   Options[ComputeLyapunovSpectrum]
@@ -728,234 +1127,115 @@ computeMapPoint[
    eqns_List,
    vars_List,
    initConds_List,
-   pspec1_List,
-   pspec2_List,
-   p1val_?NumericQ,
-   p2val_?NumericQ,
+   spec1_List,
+   spec2_List,
+   q1val_?NumericQ,
+   q2val_?NumericQ,
    mapExponent_Integer,
    opts : OptionsPattern[ComputeLyapunovMap]
 ] :=
  Module[
-  {
-   p1,
-   p2,
-   eqnsNow,
-   spectrum,
-   lambda,
-   spectrumOpts
-  },
-  
-  p1 = pspec1[[1]];
-  p2 = pspec2[[1]];
-  
-  eqnsNow =
-   eqns /. {
-     p1 -> p1val,
-     p2 -> p2val
-   };
-  
-  spectrumOpts = spectrumOptionsFromScanOptions[opts];
-  
-  spectrum =
-   ComputeLyapunovSpectrum[
-    eqnsNow,
-    vars,
-    initConds,
-    Sequence @@ spectrumOpts
+  {q1, q2, q1IsIC, q2IsIC, eqnsNow, initNow, spectrum,
+   lambda, sigma, spectrumOpts},
+
+  q1 = spec1[[1]];
+  q2 = spec2[[1]];
+  q1IsIC = MemberQ[vars, q1];
+  q2IsIC = MemberQ[vars, q2];
+
+  eqnsNow = eqns /. DeleteCases[
+      {If[q1IsIC, Nothing, q1 -> q1val],
+       If[q2IsIC, Nothing, q2 -> q2val]}, Nothing];
+
+  initNow =
+   Join[
+    DeleteCases[
+     initConds,
+     Rule[v_, _] /; MemberQ[Pick[{q1, q2}, {q1IsIC, q2IsIC}], v]
+    ],
+    If[q1IsIC, {q1 -> q1val}, {}],
+    If[q2IsIC, {q2 -> q2val}, {}]
    ];
-  
+
+  spectrumOpts = spectrumOptionsFromScanOptions[opts];
+  spectrum = ComputeLyapunovSpectrum[
+    eqnsNow, vars, initNow, Sequence @@ spectrumOpts];
+
   lambda = extractSelectedExponent[spectrum, mapExponent];
-  
-  {
-   p1val,
-   p2val,
-   lambda
-  }
+  sigma = Which[
+    ListQ[spectrum] && VectorQ[spectrum, validLyapunovValueQ], Total[spectrum],
+    AssociationQ[spectrum] && KeyExistsQ[spectrum, "Spectrum"] &&
+      VectorQ[spectrum["Spectrum"], validLyapunovValueQ], Total[spectrum["Spectrum"]],
+    True, Missing["Failed"]
+   ];
+
+  {q1val, q2val, lambda, sigma}
  ];
 
 ComputeLyapunovMap[
    eqns_List,
    vars_List,
    initConds_List,
-   pspec1_List,
-   pspec2_List,
+   spec1_List,
+   spec2_List,
    opts : OptionsPattern[]
 ] :=
  Module[
-  {
-   p1,
-   p2,
-   p1vals,
-   p2vals,
-   grid,
-   mapExponent,
-   parallel,
-   rows,
-   total,
-   k
-  },
-  
-  If[
-   ! validParameterSpecQ[pspec1] ||
-    ! validParameterSpecQ[pspec2],
-   Return[Missing["InvalidParameterSpecification"]]
+  {q1, q2, q1vals, q2vals, q1IsIC, q2IsIC, grid, mapExponent,
+   parallel, rows, total, k, exportData, exportFile},
+
+  If[! validParameterSpecQ[spec1] || ! validParameterSpecQ[spec2],
+   Return[Missing["InvalidScanSpecification"]]];
+
+  q1 = spec1[[1]]; q2 = spec2[[1]];
+  q1IsIC = MemberQ[vars, q1]; q2IsIC = MemberQ[vars, q2];
+
+  Module[{scannedICVars, fixedICVars, suppliedICVars, missingICVars},
+   scannedICVars = Select[{q1, q2}, MemberQ[vars, #] &];
+   fixedICVars = Complement[vars, scannedICVars];
+   suppliedICVars = Cases[initConds, Rule[v_, _] :> v];
+   missingICVars = Complement[fixedICVars, suppliedICVars];
+   If[missingICVars =!= {},
+    Return[Missing["MissingInitialCondition", First[missingICVars]]]
+   ];
   ];
-  
-  p1 = pspec1[[1]];
-  p2 = pspec2[[1]];
-  
-  p1vals = parameterValues[pspec1];
-  p2vals = parameterValues[pspec2];
-  
-  grid = Tuples[{p1vals, p2vals}];
-  total = Length[grid];
-  
+
+  q1vals = parameterValues[spec1]; q2vals = parameterValues[spec2];
+  grid = Tuples[{q1vals, q2vals}]; total = Length[grid];
   mapExponent = OptionValue[MapExponent];
   parallel = TrueQ[OptionValue[Parallelization]];
-  
-  If[
-   ! IntegerQ[mapExponent] || mapExponent <= 0,
-   Return[Missing["InvalidMapExponent"]]
-  ];
-  
-  rows =
-   If[
-    parallel,
-    
-    ParallelTable[
-     computeMapPoint[
-      eqns,
-      vars,
-      initConds,
-      pspec1,
-      pspec2,
-      grid[[k, 1]],
-      grid[[k, 2]],
-      mapExponent,
-      opts
-     ],
-     {k, total},
-     DistributedContexts -> All
-    ],
-    
-    Table[
-     computeMapPoint[
-      eqns,
-      vars,
-      initConds,
-      pspec1,
-      pspec2,
-      grid[[k, 1]],
-      grid[[k, 2]],
-      mapExponent,
-      opts
-     ],
-     {k, total}
-    ]
-   ];
-  
-  rows
- ];
+  exportData = TrueQ[OptionValue[ExportData]];
 
-computeICPoint[
-   eqns_List,
-   vars_List,
-   initCond_List,
-   paramRules_List,
-   index_Integer,
-   mapExponent_Integer,
-   opts : OptionsPattern[ComputeLyapunovICMap]
-] :=
- Module[
-  {
-   eqnsNow,
-   spectrum,
-   lambda,
-   spectrumOpts,
-   initValues
-  },
-  
-  eqnsNow = eqns /. paramRules;
-  
-  spectrumOpts = spectrumOptionsFromScanOptions[opts];
-  
-  spectrum =
-   ComputeLyapunovSpectrum[
-    eqnsNow,
-    vars,
-    initCond,
-    Sequence @@ spectrumOpts
-   ];
-  
-  lambda = extractSelectedExponent[spectrum, mapExponent];
-  
-  initValues = vars /. initCond;
-  
-  Join[
-   {index},
-   initValues,
-   {lambda}
-  ]
- ];
+  If[! IntegerQ[mapExponent] || mapExponent <= 0,
+   Return[Missing["InvalidMapExponent"]]];
 
-ComputeLyapunovICMap[
-   eqns_List,
-   vars_List,
-   initGrid_List,
-   paramRules_List,
-   opts : OptionsPattern[]
-] :=
- Module[
-  {
-   mapExponent,
-   parallel,
-   rows,
-   nIC,
-   i
-  },
-  
-  nIC = Length[initGrid];
-  
-  mapExponent = OptionValue[MapExponent];
-  parallel = TrueQ[OptionValue[Parallelization]];
-  
-  If[
-   ! IntegerQ[mapExponent] || mapExponent <= 0,
-   Return[Missing["InvalidMapExponent"]]
-  ];
-  
-  rows =
-   If[
-    parallel,
-    
+  rows = If[parallel,
     ParallelTable[
-     computeICPoint[
-      eqns,
-      vars,
-      initGrid[[i]],
-      paramRules,
-      i,
-      mapExponent,
-      opts
-     ],
-     {i, nIC},
-     DistributedContexts -> All
-    ],
-    
+     computeMapPoint[eqns, vars, initConds, spec1, spec2,
+      grid[[k, 1]], grid[[k, 2]], mapExponent, opts],
+     {k, total}, DistributedContexts -> All],
     Table[
-     computeICPoint[
-      eqns,
-      vars,
-      initGrid[[i]],
-      paramRules,
-      i,
-      mapExponent,
-      opts
-     ],
-     {i, nIC}
-    ]
+     computeMapPoint[eqns, vars, initConds, spec1, spec2,
+      grid[[k, 1]], grid[[k, 2]], mapExponent, opts],
+     {k, total}]
    ];
-  
+
+  If[
+   exportData,
+   Module[{baseDir, exportDir, stamp},
+    baseDir = Quiet[Check[NotebookDirectory[], Directory[]]];
+    stamp = dateString[];
+    exportDir = FileNameJoin[{baseDir, "Lyapunov_Map_data_" <> stamp}];
+    If[! DirectoryQ[exportDir],
+     CreateDirectory[exportDir, CreateIntermediateDirectories -> True]
+    ];
+    $LITLastLyapunovMapDirectory = exportDir;
+    exportFile = FileNameJoin[{exportDir, "LyapunovMap_" <> stamp <> ".dat"}];
+    Export[exportFile, rows, "Table"];
+    Print["Lyapunov map data exported as Table to: ", exportFile];
+   ]
+  ];
+
   rows
  ];
 
@@ -1009,6 +1289,50 @@ parameterString[x_] :=
    {Infinity, 6},
    NumberPadding -> {"", "0"},
    NumberPoint -> "."
+  ]
+ ];
+
+fileParameterValueString[x_] :=
+ Module[
+  {s},
+
+  s =
+   ToString[
+    NumberForm[
+     N[x],
+     {Infinity, 10},
+     NumberPadding -> {"", ""},
+     NumberPoint -> ".",
+     ExponentFunction -> (Null &)
+    ]
+   ];
+
+  s = StringReplace[s, Whitespace -> ""];
+  s = StringReplace[s, RegularExpression["(\\.\\d*?)0+$"] -> "$1"];
+  s = StringReplace[s, RegularExpression["\\.$"] -> ""];
+
+  s
+ ];
+
+parameterRulesFileString[paramRules_List] :=
+ Module[
+  {parts},
+
+  parts =
+   Map[
+    Function[
+     rule,
+     ToString[InputForm[First[rule]]] <>
+      "_" <>
+      fileParameterValueString[Last[rule]]
+    ],
+    paramRules
+   ];
+
+  If[
+   Length[parts] > 0,
+   StringRiffle[parts, "_"],
+   "ICMap"
   ]
  ];
 
@@ -1136,12 +1460,17 @@ computeLITPoint[
    spectra,
    vals,
    validVals,
-   divErrors,
+   lyapunovSums,
    maxLyap,
    chaosCount,
    totalCount,
    chaosFraction,
    maxDivError,
+   minLyapunovSum,
+   maxLyapunovSum,
+   meanLyapunovSum,
+   contractingCount,
+   contractingPercent,
    k
   },
 
@@ -1192,10 +1521,15 @@ computeLITPoint[
     x_ /; validLyapunovValueQ[x]
    ];
 
-  divErrors =
+  (* Signed sums of the complete Lyapunov spectrum for each valid
+     initial condition:
+         Sigma_lambda = lambda_1 + ... + lambda_n.
+     For a smooth continuous-time flow, this is the finite-time
+     estimate of the trajectory-averaged divergence. *)
+  lyapunovSums =
    Cases[
     spectra,
-    s_List /; VectorQ[s, validLyapunovValueQ] :> Abs[Total[s]]
+    s_List /; VectorQ[s, validLyapunovValueQ] :> Total[s]
    ];
 
   If[
@@ -1213,19 +1547,36 @@ computeLITPoint[
    chaosFraction = 0;
   ];
 
-  maxDivError =
-   If[
-    Length[divErrors] > 0,
-    Max[divErrors],
-    Missing["NoValidSpectrum"]
-   ];
+  If[
+   Length[lyapunovSums] > 0,
+
+   minLyapunovSum = Min[lyapunovSums];
+   maxLyapunovSum = Max[lyapunovSums];
+   meanLyapunovSum = Mean[lyapunovSums];
+   contractingCount = Count[lyapunovSums, x_ /; x < 0];
+   contractingPercent = N[100 contractingCount/Length[lyapunovSums]];
+
+   (* Retained for backward compatibility with previous output. *)
+   maxDivError = Max[Abs[lyapunovSums]];
+   ,
+
+   minLyapunovSum = Missing["NoValidSpectrum"];
+   maxLyapunovSum = Missing["NoValidSpectrum"];
+   meanLyapunovSum = Missing["NoValidSpectrum"];
+   contractingPercent = Missing["NoValidSpectrum"];
+   maxDivError = Missing["NoValidSpectrum"];
+  ];
 
   {
    maxLyap,
    100 chaosFraction,
    chaosCount,
    totalCount,
-   maxDivError
+   maxDivError,
+   minLyapunovSum,
+   maxLyapunovSum,
+   meanLyapunovSum,
+   contractingPercent
   }
  ];
 
@@ -1250,7 +1601,7 @@ ComputeLIT[
    chaosThreshold,
    progress,
    showStatusBar,
-   tempExport,
+   exportData,
    tempDir,
    prefix,
    combinedFile,
@@ -1270,6 +1621,10 @@ ComputeLIT[
    statusChaoticIC,
    statusValidIC,
    statusDivError,
+   statusSumMin,
+   statusSumMax,
+   statusSumMean,
+   statusContractingPercent,
    statusTime,
    statusText,
    computeOneParameterPoint,
@@ -1297,7 +1652,7 @@ ComputeLIT[
   chaosThreshold = OptionValue[ChaosThreshold];
   progress = TrueQ[OptionValue[ProgressPrint]];
   showStatusBar = TrueQ[OptionValue[ShowStatusBar]];
-  tempExport = TrueQ[OptionValue[LITTemporaryExport]];
+  exportData = TrueQ[OptionValue[ExportData]];
   
   If[
    ! IntegerQ[mapExponent] || mapExponent <= 0,
@@ -1310,7 +1665,7 @@ ComputeLIT[
   ];
   
   If[
-   tempExport,
+   exportData,
 
    tempDir = outputDirectory[OptionValue[LITTemporaryDirectory]];
    prefix = makeRunPrefix[OptionValue[LITTemporaryPrefix]];
@@ -1321,6 +1676,8 @@ ComputeLIT[
      prefix,
      OptionValue[LITCombinedFileName]
     ];
+
+   $LITLastLITDirectory = tempDir;
   ];
   
   statusIndex = 0;
@@ -1331,6 +1688,10 @@ ComputeLIT[
   statusChaoticIC = "-";
   statusValidIC = "-";
   statusDivError = "-";
+  statusSumMin = "-";
+  statusSumMax = "-";
+  statusSumMean = "-";
+  statusContractingPercent = "-";
   statusTime = "-";
   statusText = "initializing";
   
@@ -1342,9 +1703,9 @@ ComputeLIT[
    Print["parameter 2: ", p2, "   values: ", Length[p2vals]];
    Print["parameter points: ", totalPoints];
    Print["initial conditions: ", Length[initGrid]];
-   Print["temporary export: ", tempExport];
-   If[tempExport, Print["output directory: ", tempDir]];
-   If[tempExport, Print["combined file: ", combinedFile]];
+   Print["data export: ", exportData];
+   If[exportData, Print["output directory: ", tempDir]];
+   If[exportData, Print["combined file: ", combinedFile]];
    Print["===================================================="];
   ];
   
@@ -1406,7 +1767,11 @@ ComputeLIT[
       localResult[[2]],
       localResult[[3]],
       localResult[[4]],
-      localResult[[5]]
+      localResult[[5]],
+      localResult[[6]],
+      localResult[[7]],
+      localResult[[8]],
+      localResult[[9]]
      };
     
     statusLmax = localResult[[1]];
@@ -1414,6 +1779,10 @@ ComputeLIT[
     statusChaoticIC = localResult[[3]];
     statusValidIC = localResult[[4]];
     statusDivError = localResult[[5]];
+    statusSumMin = localResult[[6]];
+    statusSumMax = localResult[[7]];
+    statusSumMean = localResult[[8]];
+    statusContractingPercent = localResult[[9]];
     statusTime = Round[localT1 - localT0, 0.01];
     statusText = "done";
     
@@ -1431,6 +1800,15 @@ ComputeLIT[
       localResult[[4]],
       "    max|\[CapitalSigma] \!\(\*SubscriptBox[\(\[Lambda]\), \(i\)]\)| = ",
       ScientificForm[localResult[[5]], 4],
+      "    \[CapitalSigma]min = ",
+      ScientificForm[localResult[[6]], 4],
+      "    \[CapitalSigma]max = ",
+      ScientificForm[localResult[[7]], 4],
+      "    <\[CapitalSigma]> = ",
+      ScientificForm[localResult[[8]], 4],
+      "    contracting IC = ",
+      NumberForm[localResult[[9]], {5, 2}],
+      "%",
       "    time = ",
       Round[localT1 - localT0, 0.01],
       " s"
@@ -1438,7 +1816,7 @@ ComputeLIT[
     ];
     
     If[
-     tempExport,
+     exportData,
      
      localTmpFile =
       makeTmpFileName[
@@ -1529,7 +1907,40 @@ Row[
          ScientificForm[statusDivError, 4],
          statusDivError
         ]
-       ]
+       ],
+       "    \[CapitalSigma]min = ",
+       Dynamic[
+        If[
+         NumericQ[statusSumMin],
+         ScientificForm[statusSumMin, 4],
+         statusSumMin
+        ]
+       ],
+       "    \[CapitalSigma]max = ",
+       Dynamic[
+        If[
+         NumericQ[statusSumMax],
+         ScientificForm[statusSumMax, 4],
+         statusSumMax
+        ]
+       ],
+       "    <\[CapitalSigma]> = ",
+       Dynamic[
+        If[
+         NumericQ[statusSumMean],
+         ScientificForm[statusSumMean, 4],
+         statusSumMean
+        ]
+       ],
+       "    contracting IC = ",
+       Dynamic[
+        If[
+         NumericQ[statusContractingPercent],
+         NumberForm[statusContractingPercent, {5, 2}],
+         statusContractingPercent
+        ]
+       ],
+       "%"
       }
      ],
      
@@ -1565,7 +1976,7 @@ Row[
    ];
   
   If[
-   tempExport,
+   exportData,
    
    files =
     Sort@
@@ -1584,14 +1995,18 @@ Row[
      rows,
      "Table"
     ];
+
+    Scan[Quiet[DeleteFile[#]] &, files];
     
     If[
      progress,
      Print["===================================================="];
-     Print["Temporary files merged: ", Length[files]];
+     Print["Temporary files merged and removed: ", Length[files]];
      Print["Combined file: ", combinedFile];
      Print["===================================================="];
     ];
+
+    Print["LIT data exported as Table to: ", combinedFile];
    ];
   ];
   
@@ -1600,18 +2015,21 @@ Row[
 
 Protect[
  ComputeLyapunovSpectrum,
+ ComputeLyapunovDiagram,
  MaxLyapunovExponent,
  ComputeLyapunovMap,
- ComputeLyapunovICMap,
  ComputeLIT,
  InitializeLITParallel,
  LyapunovSteps,
  ReorthonormalizationTime,
+ TransientTime,
  TransientSteps,
  ReturnConvergence,
  ShowPlot,
  PlotExponents,
  PlotOpts,
+ ExponentColors,
+ LyapunovLegendPosition,
  SortSpectrum,
  NDSolveMethod,
  MapExponent,
@@ -1619,8 +2037,8 @@ Protect[
  ChaosThreshold,
  ProgressPrint,
  ShowStatusBar,
- LITTemporaryExport,
  LITTemporaryDirectory,
  LITTemporaryPrefix,
- LITCombinedFileName
+ LITCombinedFileName,
+ ExportData
 ];
