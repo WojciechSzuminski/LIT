@@ -483,9 +483,11 @@ These diagnostics should be interpreted at the finite integration time and numer
 
 ## Citation
 
-If you use this package in scientific work, please cite the associated manuscript and the repository.
+If you use LIT in scientific work, please cite the published article:
 
-Citation information is provided in the `CITATION.cff` file.
+W. Szumiński, “Lyapunov integrability test (LIT): A systematic procedure for exploring integrability in continuous dynamical systems,” *Chaos* **36**(12), 123101 (2026). [https://doi.org/10.1063/5.0356279](https://doi.org/10.1063/5.0356279)
+
+For reproducibility, you can also cite the specific software release you used. Machine-readable citation metadata is available in [`CITATION.cff`](CITATION.cff).
 
 ## License
 
